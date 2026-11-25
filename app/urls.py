@@ -5,7 +5,6 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
 from products.api import (
-    CustomersViewset,
     AddressesViewset,
     CategoriesViewset,
     ManufacturersViewset,
@@ -14,11 +13,11 @@ from products.api import (
     OrdersViewset,
     OrderItemsViewset,
     ReviewsViewset,
+    UsersViewset,
     ProfileViewSet,
 )
 
 router = DefaultRouter()
-router.register("customers", CustomersViewset, "customers")
 router.register("addresses", AddressesViewset, "addresses")
 router.register("categories", CategoriesViewset, "categories")
 router.register("manufacturers", ManufacturersViewset, "manufacturers")
@@ -27,6 +26,7 @@ router.register("product-photos", ProductPhotosViewset, "product-photos")
 router.register("orders", OrdersViewset, "orders")
 router.register("order-items", OrderItemsViewset, "order-items")
 router.register("reviews", ReviewsViewset, "reviews")
+router.register("users", UsersViewset, "users")
 router.register("profile", ProfileViewSet, "profile")
 
 urlpatterns = [

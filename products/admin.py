@@ -1,7 +1,6 @@
 from django.contrib import admin
 
 from products.models import (
-    Customer,
     Address,
     Category,
     Manufacturer,
@@ -14,14 +13,9 @@ from products.models import (
 )
 
 
-@admin.register(Customer)
-class CustomerAdmin(admin.ModelAdmin):
-    list_display = ['id', 'full_name', 'email', 'phone']
-
-
 @admin.register(Address)
 class AddressAdmin(admin.ModelAdmin):
-    list_display = ['id', 'customer', 'street', 'city', 'postal_code']
+    list_display = ['id', 'user', 'street', 'city', 'postal_code']
 
 
 @admin.register(Category)
@@ -31,7 +25,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Manufacturer)
 class ManufacturerAdmin(admin.ModelAdmin):
-    list_display = ['id', 'name', 'country', 'picture']
+    list_display = ['id', 'name', 'country']
 
 
 @admin.register(Product)
@@ -46,7 +40,7 @@ class ProductPhotoAdmin(admin.ModelAdmin):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ['id', 'customer', 'address', 'created_at', 'status']
+    list_display = ['id', 'user', 'address', 'created_at', 'status']
 
 
 @admin.register(OrderItem)
@@ -56,10 +50,13 @@ class OrderItemAdmin(admin.ModelAdmin):
 
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
-    list_display = ['id', 'customer', 'product', 'rating', 'text', 'created_at']
+    list_display = ['id', 'user', 'product', 'rating', 'text', 'picture', 'created_at']
 
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
+    # роль сотрудника выставляется здесь
+    list_display = ['id', 'user', 'role', 'full_name', 'phone']
+
     def has_add_permission(self, request):
         return False

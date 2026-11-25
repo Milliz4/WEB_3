@@ -3,10 +3,10 @@ import { ref, computed, onBeforeMount } from 'vue'
 import axios from 'axios'
 
 const reviews = ref([])
-const products = ref([])
 const users = ref([])
-const reviewToAdd = ref({})
-const reviewToEdit = ref({})
+const products = ref([])
+const userFilter = ref('')
+const bigImageUrl = ref()
 
 const productsById = computed(() => {
   const result = {}
@@ -16,22 +16,10 @@ const productsById = computed(() => {
   return result
 })
 
-const usersById = computed(() => {
-  const result = {}
-  for (const u of users.value) {
-    result[u.id] = u
-  }
-  return result
-})
-
 async function fetchReviews() {
-  const r = await axios.get('/api/reviews/')
+  const params = userFilter.value ? { user: userFilter.value } : {}
+  const r = await axios.get('/api/reviews/', { params })
   reviews.value = r.data
-}
-
-async function fetchProducts() {
-  const r = await axios.get('/api/products/')
-  products.value = r.data
 }
 
 async function fetchUsers() {
@@ -39,11 +27,9 @@ async function fetchUsers() {
   users.value = r.data
 }
 
-async function onReviewAdd() {
-  await axios.post('/api/reviews/', {
-    ...reviewToAdd.value,
-  })
-  await fetchReviews()
+async function fetchProducts() {
+  const r = await axios.get('/api/products/')
+  products.value = r.data
 }
 
 async function onRemoveClick(review) {
@@ -51,113 +37,54 @@ async function onRemoveClick(review) {
   await fetchReviews()
 }
 
-async function onReviewEditClick(review) {
-  reviewToEdit.value = { ...review }
-}
-
-async function onUpdateReview() {
-  await axios.put(`/api/reviews/${reviewToEdit.value.id}/`, {
-    ...reviewToEdit.value,
-  })
-  await fetchReviews()
-}
-
 onBeforeMount(async () => {
   await fetchReviews()
-  await fetchProducts()
   await fetchUsers()
+  await fetchProducts()
 })
 </script>
 
 <template>
   <h2>Отзывы</h2>
 
-  <form @submit.prevent.stop="onReviewAdd">
-    <div class="row">
-      <div class="col">
-        <div class="form-floating">
-          <select class="form-select" v-model="reviewToAdd.product" required>
-            <option :value="p.id" v-for="p in products">{{ p.name }}</option>
-          </select>
-          <label for="floatingInput">Товар</label>
-        </div>
-      </div>
-      <div class="col">
-        <div class="form-floating">
-          <select class="form-select" v-model="reviewToAdd.author">
-            <option :value="u.id" v-for="u in users">{{ u.username }}</option>
-          </select>
-          <label for="floatingInput">Автор</label>
-        </div>
-      </div>
-      <div class="col-auto">
-        <div class="form-floating">
-          <input type="number" min="1" max="5" class="form-control" v-model="reviewToAdd.rating" required />
-          <label for="floatingInput">Оценка</label>
-        </div>
-      </div>
-      <div class="col">
-        <div class="form-floating">
-          <input type="text" class="form-control" v-model="reviewToAdd.text" required />
-          <label for="floatingInput">Текст</label>
-        </div>
-      </div>
-      <div class="col-auto">
-        <button class="btn btn-primary">Добавить</button>
+  <div class="row mb-3">
+    <div class="col-auto">
+      <div class="form-floating">
+        <select class="form-select" v-model="userFilter" @change="fetchReviews">
+          <option value="">Все пользователи</option>
+          <option :value="u.id" v-for="u in users">{{ u.username }}</option>
+        </select>
+        <label for="floatingInput">Пользователь</label>
       </div>
     </div>
-  </form>
+  </div>
+
+  <div v-if="reviews.length === 0">Отзывов нет</div>
 
   <div v-for="item in reviews" class="item">
     <div>{{ productsById[item.product]?.name }}</div>
-    <div>{{ usersById[item.author]?.username }}</div>
+    <div>{{ item.user?.username }}</div>
     <div>{{ item.rating }} / 5</div>
     <div>{{ item.text }}</div>
-    <button
-      class="btn btn-success"
-      @click="onReviewEditClick(item)"
-      data-bs-toggle="modal"
-      data-bs-target="#editReviewModal"
-    >
-      Изменить
-    </button>
+    <div>
+      <img
+        v-if="item.picture"
+        :src="item.picture"
+        class="review-img"
+        data-bs-toggle="modal"
+        data-bs-target="#imageModal"
+        @click="bigImageUrl = item.picture"
+        alt=""
+      />
+    </div>
     <button class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
   </div>
 
-  <div class="modal fade" id="editReviewModal" tabindex="-1">
-    <div class="modal-dialog">
+  <div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
       <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5">Редактировать</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
         <div class="modal-body">
-          <div class="form-floating mb-2">
-            <select class="form-select" v-model="reviewToEdit.product">
-              <option :value="p.id" v-for="p in products">{{ p.name }}</option>
-            </select>
-            <label for="floatingInput">Товар</label>
-          </div>
-          <div class="form-floating mb-2">
-            <select class="form-select" v-model="reviewToEdit.author">
-              <option :value="u.id" v-for="u in users">{{ u.username }}</option>
-            </select>
-            <label for="floatingInput">Автор</label>
-          </div>
-          <div class="form-floating mb-2">
-            <input type="number" min="1" max="5" class="form-control" v-model="reviewToEdit.rating" />
-            <label for="floatingInput">Оценка</label>
-          </div>
-          <div class="form-floating">
-            <input type="text" class="form-control" v-model="reviewToEdit.text" />
-            <label for="floatingInput">Текст</label>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button data-bs-dismiss="modal" type="button" class="btn btn-primary" @click="onUpdateReview">
-            Сохранить
-          </button>
+          <img :src="bigImageUrl" class="img-fluid" alt="" />
         </div>
       </div>
     </div>
@@ -176,5 +103,9 @@ onBeforeMount(async () => {
 }
 .item > div {
   flex: 1;
+}
+.review-img {
+  max-height: 60px;
+  cursor: pointer;
 }
 </style>

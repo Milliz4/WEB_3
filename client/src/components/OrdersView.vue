@@ -3,10 +3,12 @@ import { ref, computed, onBeforeMount } from 'vue'
 import axios from 'axios'
 
 const orders = ref([])
-const customers = ref([])
+const users = ref([])
 const addresses = ref([])
-const orderToAdd = ref({})
+const items = ref([])
+const products = ref([])
 const orderToEdit = ref({})
+const userFilter = ref('')
 
 const statuses = [
   { id: 'CREATED', name: 'Создан' },
@@ -15,43 +17,60 @@ const statuses = [
   { id: 'CANCELLED', name: 'Отменён' },
 ]
 
-const customersById = computed(() => {
+const statusesById = computed(() => {
   const result = {}
-  for (const x of customers.value) {
-    result[x.id] = x
+  for (const s of statuses) {
+    result[s.id] = s
   }
   return result
 })
 
 const addressesById = computed(() => {
   const result = {}
-  for (const x of addresses.value) {
-    result[x.id] = x
+  for (const a of addresses.value) {
+    result[a.id] = a
   }
   return result
 })
 
-const statusesById = computed(() => {
+const productsById = computed(() => {
   const result = {}
-  for (const x of statuses) {
-    result[x.id] = x
+  for (const p of products.value) {
+    result[p.id] = p
   }
   return result
 })
 
-// В списке адресов показываем только адреса выбранного покупателя
-function addressesFor(customerId) {
-  return addresses.value.filter((a) => a.customer === customerId)
+// позиции, сгруппированные по заказам
+const itemsByOrder = computed(() => {
+  const result = {}
+  for (const item of items.value) {
+    if (!result[item.order]) {
+      result[item.order] = []
+    }
+    result[item.order].push(item)
+  }
+  return result
+})
+
+function orderTotal(order) {
+  let sum = 0
+  for (const item of itemsByOrder.value[order.id] || []) {
+    sum += item.price * item.quantity
+  }
+  return sum.toFixed(2)
 }
 
 async function fetchOrders() {
-  const r = await axios.get('/api/orders/')
+  // сотрудник может выбрать пользователя, чьи заказы показать
+  const params = userFilter.value ? { user: userFilter.value } : {}
+  const r = await axios.get('/api/orders/', { params })
   orders.value = r.data
 }
 
-async function fetchCustomers() {
-  const r = await axios.get('/api/customers/')
-  customers.value = r.data
+async function fetchUsers() {
+  const r = await axios.get('/api/users/')
+  users.value = r.data
 }
 
 async function fetchAddresses() {
@@ -59,11 +78,14 @@ async function fetchAddresses() {
   addresses.value = r.data
 }
 
-async function onOrderAdd() {
-  await axios.post('/api/orders/', {
-    ...orderToAdd.value,
-  })
-  await fetchOrders()
+async function fetchItems() {
+  const r = await axios.get('/api/order-items/')
+  items.value = r.data
+}
+
+async function fetchProducts() {
+  const r = await axios.get('/api/products/')
+  products.value = r.data
 }
 
 async function onRemoveClick(order) {
@@ -84,50 +106,45 @@ async function onUpdateOrder() {
 
 onBeforeMount(async () => {
   await fetchOrders()
-  await fetchCustomers()
+  await fetchUsers()
   await fetchAddresses()
+  await fetchItems()
+  await fetchProducts()
 })
 </script>
 
 <template>
   <h2>Заказы</h2>
 
-  <form @submit.prevent.stop="onOrderAdd">
-    <div class="row">
-      <div class="col">
-        <div class="form-floating">
-          <select class="form-select" v-model="orderToAdd.customer" required>
-            <option :value="o.id" v-for="o in customers">{{ o.full_name }}</option>
-          </select>
-          <label for="floatingInput">Покупатель</label>
-        </div>
-      </div>
-      <div class="col">
-        <div class="form-floating">
-          <select class="form-select" v-model="orderToAdd.address" required>
-            <option :value="o.id" v-for="o in addressesFor(orderToAdd.customer)">{{ o.city }}, {{ o.street }}</option>
-          </select>
-          <label for="floatingInput">Адрес</label>
-        </div>
-      </div>
-      <div class="col">
-        <div class="form-floating">
-          <select class="form-select" v-model="orderToAdd.status" required>
-            <option :value="o.id" v-for="o in statuses">{{ o.name }}</option>
-          </select>
-          <label for="floatingInput">Статус</label>
-        </div>
-      </div>
-      <div class="col-auto">
-        <button class="btn btn-primary">Добавить</button>
+  <div class="row mb-3">
+    <div class="col-auto">
+      <div class="form-floating">
+        <select class="form-select" v-model="userFilter" @change="fetchOrders">
+          <option value="">Все пользователи</option>
+          <option :value="u.id" v-for="u in users">{{ u.username }}</option>
+        </select>
+        <label for="floatingInput">Пользователь</label>
       </div>
     </div>
-  </form>
+  </div>
+
+  <div v-if="orders.length === 0">Заказов нет</div>
 
   <div v-for="item in orders" class="item">
-    <div>Заказ #{{ item.id }}</div>
-    <div>{{ customersById[item.customer]?.full_name }}</div>
-    <div>{{ addressesById[item.address]?.city }}, {{ addressesById[item.address]?.street }}</div>
+    <div>
+      <strong>Заказ #{{ item.id }}</strong>
+      <div class="small text-muted">{{ new Date(item.created_at).toLocaleString('ru-RU') }}</div>
+    </div>
+    <div>{{ item.user?.username }}</div>
+    <div>
+      {{ addressesById[item.address]?.city }}, {{ addressesById[item.address]?.street }}
+    </div>
+    <div>
+      <div v-for="i in itemsByOrder[item.id]" class="small">
+        {{ productsById[i.product]?.name }}, {{ i.quantity }} шт. по {{ i.price }} руб.
+      </div>
+      <strong>Итого: {{ orderTotal(item) }} руб.</strong>
+    </div>
     <div>{{ statusesById[item.status]?.name }}</div>
     <button
       class="btn btn-success"
@@ -135,7 +152,7 @@ onBeforeMount(async () => {
       data-bs-toggle="modal"
       data-bs-target="#editOrderModal"
     >
-      Изменить
+      Статус
     </button>
     <button class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
   </div>
@@ -144,25 +161,13 @@ onBeforeMount(async () => {
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h1 class="modal-title fs-5">Редактировать</h1>
+          <h1 class="modal-title fs-5">Статус заказа #{{ orderToEdit.id }}</h1>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <div class="form-floating mb-2">
-            <select class="form-select" v-model="orderToEdit.customer">
-              <option :value="o.id" v-for="o in customers">{{ o.full_name }}</option>
-            </select>
-            <label for="floatingInput">Покупатель</label>
-          </div>
-          <div class="form-floating mb-2">
-            <select class="form-select" v-model="orderToEdit.address">
-              <option :value="o.id" v-for="o in addressesFor(orderToEdit.customer)">{{ o.city }}, {{ o.street }}</option>
-            </select>
-            <label for="floatingInput">Адрес</label>
-          </div>
           <div class="form-floating">
             <select class="form-select" v-model="orderToEdit.status">
-              <option :value="o.id" v-for="o in statuses">{{ o.name }}</option>
+              <option :value="s.id" v-for="s in statuses">{{ s.name }}</option>
             </select>
             <label for="floatingInput">Статус</label>
           </div>

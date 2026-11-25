@@ -1,62 +1,92 @@
 <script setup>
-import { onBeforeMount } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
-import axios from 'axios'
-import Cookies from 'js-cookie'
+import { onMounted } from "vue";
+import { storeToRefs } from "pinia";
+import useUserStore from "@/stores/user";
 
-onBeforeMount(() => {
-  axios.defaults.headers.common['X-CSRFToken'] = Cookies.get('csrftoken')
+const userStore = useUserStore();
+const { isAuthenticated, username, role } = storeToRefs(userStore);
+
+onMounted(() => {
+    userStore.fetchMe()
 })
+
+async function onLogoutButtonClick() {
+    userStore.logout();
+}
 </script>
 
 <template>
-  <nav class="navbar navbar-expand-lg bg-body-tertiary mb-3">
-    <div class="container-fluid">
-      <a class="navbar-brand" href="/">Магазин</a>
-      <button
-        class="navbar-toggler"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#navbarNavDropdown"
-        aria-controls="navbarNavDropdown"
-        aria-expanded="false"
-        aria-label="Toggle navigation"
-      >
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse justify-content-between" id="navbarNavDropdown">
-        <ul class="navbar-nav">
-          <li class="nav-item"><RouterLink class="nav-link" to="/customers">Покупатели</RouterLink></li>
-          <li class="nav-item"><RouterLink class="nav-link" to="/addresses">Адреса</RouterLink></li>
-          <li class="nav-item"><RouterLink class="nav-link" to="/categories">Категории</RouterLink></li>
-          <li class="nav-item"><RouterLink class="nav-link" to="/manufacturers">Производители</RouterLink></li>
-          <li class="nav-item"><RouterLink class="nav-link" to="/products">Товары</RouterLink></li>
-          <li class="nav-item"><RouterLink class="nav-link" to="/orders">Заказы</RouterLink></li>
-          <li class="nav-item"><RouterLink class="nav-link" to="/order-items">Позиции заказа</RouterLink></li>
-          <li class="nav-item"><RouterLink class="nav-link" to="/reviews">Отзывы</RouterLink></li>
-        </ul>
-        <ul class="navbar-nav">
-          <li class="nav-item dropdown">
-            <a
-              class="nav-link dropdown-toggle"
-              href="#"
-              role="button"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-            >
-              Пользователь
-            </a>
-            <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="/admin">Админка</a></li>
-            </ul>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
+  <div class="container">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+      <div class="container-fluid">
+        <router-link class="navbar-brand" to="/">Магазин</router-link>
 
-  <div class="container-fluid">
-    <RouterView />
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav">
+            <li class="nav-item" v-if="!isAuthenticated">
+              <router-link class="nav-link" to="/login">Логин</router-link>
+            </li>
+            <li class="nav-item" v-if="!isAuthenticated">
+              <router-link class="nav-link" to="/register">Регистрация</router-link>
+            </li>
+
+            <template v-if="isAuthenticated && role !== 2">
+              <li class="nav-item">
+                <router-link class="nav-link" to="/">Каталог</router-link>
+              </li>
+              <li class="nav-item">
+                <router-link class="nav-link" to="/cart">Корзина</router-link>
+              </li>
+              <li class="nav-item">
+                <router-link class="nav-link" to="/profile">Профиль</router-link>
+              </li>
+            </template>
+
+            <template v-if="role === 2">
+              <li class="nav-item">
+                <router-link class="nav-link" to="/staff/categories">Категории</router-link>
+              </li>
+              <li class="nav-item">
+                <router-link class="nav-link" to="/staff/manufacturers">Производители</router-link>
+              </li>
+              <li class="nav-item">
+                <router-link class="nav-link" to="/staff/products">Товары</router-link>
+              </li>
+              <li class="nav-item">
+                <router-link class="nav-link" to="/staff/orders">Заказы</router-link>
+              </li>
+              <li class="nav-item">
+                <router-link class="nav-link" to="/staff/reviews">Отзывы</router-link>
+              </li>
+            </template>
+          </ul>
+
+          <div class="ms-auto d-flex align-items-center gap-2">
+            <a v-if="role === 2" class="btn btn-outline-secondary" href="/admin">Админка</a>
+            <span v-if="isAuthenticated">Авторизован: {{ username }}</span>
+            <button v-if="isAuthenticated" class="btn btn-outline-success" @click="onLogoutButtonClick">
+              Выйти
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <div class="container">
+    <router-view />
   </div>
 </template>
 

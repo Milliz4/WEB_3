@@ -1,7 +1,8 @@
 from rest_framework import serializers
 
+from django.contrib.auth.models import User
+
 from products.models import (
-    Customer,
     Address,
     Category,
     Manufacturer,
@@ -12,28 +13,37 @@ from products.models import (
     Review,
 )
 
-class CustomerSerializer(serializers.ModelSerializer):
+class UserSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Customer
-        fields = "__all__"
-
+        model = User
+        fields = ['id', 'username']
 
 class AddressSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+
+        # Вызывается из viewsetа при POST: serializer.save() 
+    def create(self, validated_data):
+        # self.context — словарь, который DRF передаёт сериализатору, н автоматически кладт туда request
+        if "request" in self.context:
+            validated_data["user"] = self.context["request"].user  # validated_data — словарь уже проверенных значений, поля user тут нет, потому что read_only
+
+        return super().create(validated_data)
+
     class Meta:
         model = Address
-        fields = "__all__"
+        fields = ['id', 'user', 'street', 'city', 'postal_code']
 
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
-        fields = "__all__"
+        fields = ['id', 'name']
 
 
 class ManufacturerSerializer(serializers.ModelSerializer):
     class Meta:
         model = Manufacturer
-        fields = ['id', 'name', 'country', 'picture']
+        fields = ['id', 'name', 'country']
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -44,23 +54,23 @@ class ProductSerializer(serializers.ModelSerializer):
 
 class ProductPhotoSerializer(serializers.ModelSerializer):
     class Meta:
-        model = ProductPhoto
+        model = ProductPhoto  # product — id товара. Чтобы добавить фото к товару:
+        # POST /api/product-photos/  product=5, image=<файл>
         fields = ['id', 'product', 'image']
 
 
 class OrderSerializer(serializers.ModelSerializer):
-    def validate(self, attrs):
-        customer = attrs.get("customer", getattr(self.instance, "customer", None))
-        address = attrs.get("address", getattr(self.instance, "address", None))
+    user = UserSerializer(read_only=True)
 
-        if customer and address and address.customer_id != customer.id:
-            raise serializers.ValidationError("Этот адрес принадлежит другому покупателю")
-
-        return attrs
+    def create(self, validated_data):
+        if "request" in self.context:
+            validated_data["user"] = self.context["request"].user# Заказ всегда принадлежит тому, кто его создал
+            # Подставить чужой id через JSON неполучится
+        return super().create(validated_data)
 
     class Meta:
         model = Order
-        fields = ['id', 'customer', 'address', 'created_at', 'status']
+        fields = ['id', 'user', 'address', 'created_at', 'status']
         read_only_fields = ['created_at']
 
 
@@ -71,7 +81,15 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 
 class ReviewSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+
+    def create(self, validated_data):
+        if "request" in self.context:
+            validated_data["user"] = self.context["request"].user
+
+        return super().create(validated_data)
+
     class Meta:
         model = Review
-        fields = ['id', 'customer', 'product', 'rating', 'text', 'created_at']
+        fields = ['id', 'user', 'product', 'rating', 'text', 'picture', 'created_at']
         read_only_fields = ['created_at']

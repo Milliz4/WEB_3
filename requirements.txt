@@ -3,3 +3,4 @@ djangorestframework==3.18.1
 pillow
 pytest-django
 model-bakery
+Faker==40.54.0
