@@ -1,5 +1,10 @@
 __pycache__
+*.pyc
 *.sqlite3
 local.py
 media
 static
+node_modules
+.venv
+.conda
+.pytest_cache
