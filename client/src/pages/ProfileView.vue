@@ -1,9 +1,9 @@
 <script setup>
 import { ref, computed, onBeforeMount } from 'vue'
 import axios from 'axios'
-import useUserStore from '@/stores/user'
+import useProfileStore from '@/stores/profileStore'
 
-const userStore = useUserStore()
+const profileStore = useProfileStore()
 
 const profile = ref({})
 const saved = ref(false)
@@ -58,7 +58,7 @@ function orderTotal(order) {
 
 async function onProfileSave() {
   await axios.patch('/api/profile/me/', { ...profile.value })
-  await userStore.fetchMe()
+  await profileStore.fetchMe()
   saved.value = true
 }
 
@@ -176,10 +176,10 @@ onBeforeMount(async () => {
     </div>
   </form>
 
-  <div v-for="item in addresses" class="item">
-    <div>{{ item.street }}</div>
-    <div>{{ item.city }}</div>
-    <div>{{ item.postal_code }}</div>
+  <div v-for="item in addresses" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
+    <div class="flex-fill">{{ item.street }}</div>
+    <div class="flex-fill">{{ item.city }}</div>
+    <div class="flex-fill">{{ item.postal_code }}</div>
     <button
       class="btn btn-success"
       @click="onAddressEditClick(item)"
@@ -195,21 +195,21 @@ onBeforeMount(async () => {
 
   <div v-if="orders.length === 0">Заказов пока нет</div>
 
-  <div v-for="item in orders" class="item">
-    <div>
+  <div v-for="item in orders" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
+    <div class="flex-fill">
       <strong>Заказ #{{ item.id }}</strong>
       <div class="small text-muted">{{ new Date(item.created_at).toLocaleString('ru-RU') }}</div>
     </div>
-    <div>
+    <div class="flex-fill">
       {{ addressesById[item.address]?.city }}, {{ addressesById[item.address]?.street }}
     </div>
-    <div>
+    <div class="flex-fill">
       <div v-for="i in itemsByOrder[item.id]" class="small">
         {{ productsById[i.product]?.name }}, {{ i.quantity }} шт. по {{ i.price }} руб.
       </div>
       <strong>Итого: {{ orderTotal(item) }} руб.</strong>
     </div>
-    <div>{{ statuses[item.status] }}</div>
+    <div class="flex-fill">{{ statuses[item.status] }}</div>
   </div>
 
   <div class="modal fade" id="editAddressModal" tabindex="-1">
@@ -244,17 +244,4 @@ onBeforeMount(async () => {
   </div>
 </template>
 
-<style scoped>
-.item {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  margin-top: 8px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-.item > div {
-  flex: 1;
-}
-</style>
+<style></style>

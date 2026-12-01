@@ -51,8 +51,8 @@ onBeforeMount(async () => {
     <div class="col" v-for="item in products">
       <div class="card h-100">
         <RouterLink :to="`/product/${item.id}`">
-          <img v-if="item.picture" :src="item.picture" class="card-img-top product-img" alt="" />
-          <div v-else class="product-img no-photo">Нет фото</div>
+          <img v-if="item.picture" :src="item.picture" class="card-img-top w-100 object-fit-contain p-2" style="height: 200px" alt="" />
+          <div v-else class="card-img-top d-flex align-items-center justify-content-center text-secondary bg-light p-2" style="height: 200px">Нет фото</div>
         </RouterLink>
         <div class="card-body">
           <RouterLink class="text-decoration-none" :to="`/product/${item.id}`">{{ item.name }}</RouterLink>
@@ -69,18 +69,4 @@ onBeforeMount(async () => {
   </div>
 </template>
 
-<style scoped>
-.product-img {
-  width: 100%;
-  height: 200px;
-  object-fit: contain;
-  padding: 8px;
-}
-.no-photo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #999;
-  background: #f5f5f5;
-}
-</style>
+<style></style>

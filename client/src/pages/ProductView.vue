@@ -1,11 +1,13 @@
 <script setup>
 import { ref, computed, onBeforeMount } from 'vue'
 import { useRoute } from 'vue-router'
+import { storeToRefs } from 'pinia'
 import axios from 'axios'
-import useUserStore from '@/stores/user'
+import useProfileStore from '@/stores/profileStore'
 
 const route = useRoute()
-const userStore = useUserStore()
+const profileStore = useProfileStore()
+const { role, userId } = storeToRefs(profileStore)
 
 const productId = Number(route.params.id)
 
@@ -138,15 +140,15 @@ onBeforeMount(async () => {
 
   <div class="row mt-3">
     <div class="col-md-6">
-      <img v-if="currentImage" :src="currentImage" class="main-img" alt="" />
-      <div v-else class="main-img no-photo">Нет фото</div>
+      <img v-if="currentImage" :src="currentImage" class="w-100 object-fit-contain" style="height: 360px" alt="" />
+      <div v-else class="w-100 d-flex align-items-center justify-content-center text-secondary bg-light" style="height: 360px">Нет фото</div>
 
-      <div class="thumbs mt-2">
+      <div class="d-flex flex-wrap gap-2 mt-2">
         <img
           v-for="img in images"
           :key="img"
           :src="img"
-          class="thumb"
+          style="height: 70px; cursor: pointer"
           @click="currentImage = img"
           alt=""
         />
@@ -162,7 +164,7 @@ onBeforeMount(async () => {
       <div>{{ product.stock > 0 ? `В наличии: ${product.stock} шт.` : 'Нет в наличии' }}</div>
 
       <button
-        v-if="userStore.role !== 2"
+        v-if="role !== 2"
         class="btn btn-primary mt-3"
         :disabled="product.stock === 0"
         @click="onAddToCart"
@@ -202,15 +204,15 @@ onBeforeMount(async () => {
 
   <div v-if="reviews.length === 0">Отзывов пока нет</div>
 
-  <div v-for="item in reviews" :key="item.id" class="item">
-    <div>{{ item.user?.username }}</div>
-    <div>{{ item.rating }} / 5</div>
-    <div>{{ item.text }}</div>
-    <div>
+  <div v-for="item in reviews" :key="item.id" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
+    <div class="flex-fill">{{ item.user?.username }}</div>
+    <div class="flex-fill">{{ item.rating }} / 5</div>
+    <div class="flex-fill">{{ item.text }}</div>
+    <div class="flex-fill">
       <img
         v-if="item.picture"
         :src="item.picture"
-        class="review-img"
+        style="max-height: 60px; cursor: pointer"
         data-bs-toggle="modal"
         data-bs-target="#imageModal"
         @click="bigImageUrl = item.picture"
@@ -218,7 +220,7 @@ onBeforeMount(async () => {
       />
     </div>
     <button
-      v-if="item.user?.id === userStore.userId"
+      v-if="item.user?.id === userId"
       class="btn btn-success"
       @click="onReviewEditClick(item)"
       data-bs-toggle="modal"
@@ -227,7 +229,7 @@ onBeforeMount(async () => {
       Изменить
     </button>
     <button
-      v-if="item.user?.id === userStore.userId || userStore.role === 2"
+      v-if="item.user?.id === userId || role === 2"
       class="btn btn-danger"
       @click="onReviewRemoveClick(item)"
     >
@@ -279,42 +281,4 @@ onBeforeMount(async () => {
   </div>
 </template>
 
-<style scoped>
-.main-img {
-  width: 100%;
-  height: 360px;
-  object-fit: contain;
-}
-.no-photo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #999;
-  background: #f5f5f5;
-}
-.thumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.thumb {
-  height: 70px;
-  cursor: pointer;
-}
-.item {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  margin-top: 8px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-.item > div {
-  flex: 1;
-}
-.review-img {
-  max-height: 60px;
-  cursor: pointer;
-}
-</style>
+<style></style>

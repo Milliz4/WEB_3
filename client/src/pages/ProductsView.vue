@@ -217,13 +217,13 @@ onBeforeMount(async () => {
     </div>
   </form>
 
-  <div v-for="item in products" class="item">
-    <div>{{ item.name }}</div>
-    <div>{{ item.price }} руб.</div>
-    <div>{{ item.stock }} шт.</div>
-    <div>{{ categoriesById[item.category]?.name }}</div>
-    <div>{{ manufacturersById[item.manufacturer]?.name }}</div>
-    <div>
+  <div v-for="item in products" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
+    <div class="flex-fill">{{ item.name }}</div>
+    <div class="flex-fill">{{ item.price }} руб.</div>
+    <div class="flex-fill">{{ item.stock }} шт.</div>
+    <div class="flex-fill">{{ categoriesById[item.category]?.name }}</div>
+    <div class="flex-fill">{{ manufacturersById[item.manufacturer]?.name }}</div>
+    <div class="flex-fill">
       <img
         v-if="item.picture"
         :src="item.picture"
@@ -321,8 +321,8 @@ onBeforeMount(async () => {
           <div v-if="albumPhotos.length === 0">Фотографий пока нет</div>
           <img v-if="albumPhotoUrl" :src="albumPhotoUrl" class="img-fluid mb-3" alt="" />
 
-          <div class="album-row">
-            <div v-for="photo in albumPhotos" class="album-item">
+          <div class="d-flex flex-wrap gap-2">
+            <div v-for="photo in albumPhotos" class="d-flex flex-column gap-1 align-items-center">
               <img
                 :src="photo.image"
                 style="max-height: 80px; cursor: pointer"
@@ -342,28 +342,4 @@ onBeforeMount(async () => {
   </div>
 </template>
 
-<style scoped>
-.item {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  margin-top: 8px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-.item > div {
-  flex: 1;
-}
-.album-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.album-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: center;
-}
-</style>
+<style></style>

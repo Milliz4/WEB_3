@@ -2,20 +2,16 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import axios from "axios";
-import useUserStore from "@/stores/user";
+import useProfileStore from "@/stores/profileStore";
 
 const router = useRouter();
-const userStore = useUserStore();
+const profileStore = useProfileStore();
 
 const form = ref({});
 
 async function onRegister() {
-  try {
-    await axios.post("/api/profile/register/", { ...form.value });
-  } catch (e) {
-    return;
-  }
-  await userStore.fetchMe();
+  await axios.post("/api/profile/register/", { ...form.value });
+  await profileStore.fetchMe();
   router.push("/");
 }
 </script>

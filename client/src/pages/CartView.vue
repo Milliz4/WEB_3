@@ -70,16 +70,16 @@ onBeforeMount(async () => {
     Корзина пуста, выберите товары в <RouterLink to="/">каталоге</RouterLink>
   </div>
 
-  <div v-for="item in cart.items" class="item">
-    <div>
+  <div v-for="item in cart.items" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
+    <div class="flex-fill">
       <RouterLink :to="`/product/${item.product}`">{{ productsById[item.product]?.name }}</RouterLink>
     </div>
-    <div>{{ productsById[item.product]?.price }} руб.</div>
-    <div>
+    <div class="flex-fill">{{ productsById[item.product]?.price }} руб.</div>
+    <div class="flex-fill">
       {{ item.quantity }} шт.
       <button class="btn btn-outline-secondary btn-sm" @click="onAdd(item)">+</button>
     </div>
-    <div>{{ (productsById[item.product]?.price * item.quantity).toFixed(2) }} руб.</div>
+    <div class="flex-fill">{{ (productsById[item.product]?.price * item.quantity).toFixed(2) }} руб.</div>
     <button class="btn btn-danger" @click="onRemove(item)">Удалить</button>
   </div>
 
@@ -109,17 +109,4 @@ onBeforeMount(async () => {
   </div>
 </template>
 
-<style scoped>
-.item {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  margin-top: 8px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-.item > div {
-  flex: 1;
-}
-</style>
+<style></style>

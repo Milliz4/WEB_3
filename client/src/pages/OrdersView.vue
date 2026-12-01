@@ -130,22 +130,22 @@ onBeforeMount(async () => {
 
   <div v-if="orders.length === 0">Заказов нет</div>
 
-  <div v-for="item in orders" class="item">
-    <div>
+  <div v-for="item in orders" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
+    <div class="flex-fill">
       <strong>Заказ #{{ item.id }}</strong>
       <div class="small text-muted">{{ new Date(item.created_at).toLocaleString('ru-RU') }}</div>
     </div>
-    <div>{{ item.user?.username }}</div>
-    <div>
+    <div class="flex-fill">{{ item.user?.username }}</div>
+    <div class="flex-fill">
       {{ addressesById[item.address]?.city }}, {{ addressesById[item.address]?.street }}
     </div>
-    <div>
+    <div class="flex-fill">
       <div v-for="i in itemsByOrder[item.id]" class="small">
         {{ productsById[i.product]?.name }}, {{ i.quantity }} шт. по {{ i.price }} руб.
       </div>
       <strong>Итого: {{ orderTotal(item) }} руб.</strong>
     </div>
-    <div>{{ statusesById[item.status]?.name }}</div>
+    <div class="flex-fill">{{ statusesById[item.status]?.name }}</div>
     <button
       class="btn btn-success"
       @click="onOrderEditClick(item)"
@@ -183,17 +183,4 @@ onBeforeMount(async () => {
   </div>
 </template>
 
-<style scoped>
-.item {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  margin-top: 8px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-.item > div {
-  flex: 1;
-}
-</style>
+<style></style>

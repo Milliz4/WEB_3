@@ -62,9 +62,9 @@ onBeforeMount(async () => {
     </div>
   </form>
 
-  <div v-for="item in manufacturers" class="item">
-    <div>{{ item.name }}</div>
-    <div>{{ item.country }}</div>
+  <div v-for="item in manufacturers" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
+    <div class="flex-fill">{{ item.name }}</div>
+    <div class="flex-fill">{{ item.country }}</div>
     <button
       class="btn btn-success"
       @click="onManufacturerEditClick(item)"
@@ -104,17 +104,4 @@ onBeforeMount(async () => {
   </div>
 </template>
 
-<style scoped>
-.item {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  margin-top: 8px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-.item > div {
-  flex: 1;
-}
-</style>
+<style></style>

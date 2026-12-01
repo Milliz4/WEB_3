@@ -1,14 +1,14 @@
 <script setup>
 import { ref } from "vue";
-import useUserStore from "@/stores/user";
+import useProfileStore from "@/stores/profileStore";
 
-const userStore = useUserStore();
+const profileStore = useProfileStore();
 
 const username = ref("");
 const password = ref("");
 
 async function onLoginClick() {
-    userStore.login(username.value, password.value);
+    profileStore.login(username.value, password.value);
 }
 </script>
 

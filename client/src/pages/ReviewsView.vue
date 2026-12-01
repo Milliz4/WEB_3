@@ -61,16 +61,16 @@ onBeforeMount(async () => {
 
   <div v-if="reviews.length === 0">Отзывов нет</div>
 
-  <div v-for="item in reviews" class="item">
-    <div>{{ productsById[item.product]?.name }}</div>
-    <div>{{ item.user?.username }}</div>
-    <div>{{ item.rating }} / 5</div>
-    <div>{{ item.text }}</div>
-    <div>
+  <div v-for="item in reviews" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
+    <div class="flex-fill">{{ productsById[item.product]?.name }}</div>
+    <div class="flex-fill">{{ item.user?.username }}</div>
+    <div class="flex-fill">{{ item.rating }} / 5</div>
+    <div class="flex-fill">{{ item.text }}</div>
+    <div class="flex-fill">
       <img
         v-if="item.picture"
         :src="item.picture"
-        class="review-img"
+        style="max-height: 60px; cursor: pointer"
         data-bs-toggle="modal"
         data-bs-target="#imageModal"
         @click="bigImageUrl = item.picture"
@@ -91,21 +91,4 @@ onBeforeMount(async () => {
   </div>
 </template>
 
-<style scoped>
-.item {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  margin-top: 8px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-.item > div {
-  flex: 1;
-}
-.review-img {
-  max-height: 60px;
-  cursor: pointer;
-}
-</style>
+<style></style>

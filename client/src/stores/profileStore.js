@@ -4,10 +4,10 @@ import axios from "axios";
 import Cookies from "js-cookie";
 import { useRouter } from "vue-router";
 
-const useUserStore = defineStore('userStore', () => {
+const useProfileStore = defineStore('profileStore', () => {
 
     const isAuthenticated = ref(false);
-    const username = ref(null);
+    const userName = ref(null);
     const role = ref(null);
     const userId = ref(null);
     const router = useRouter();
@@ -16,7 +16,7 @@ const useUserStore = defineStore('userStore', () => {
         const r = await axios.get("/api/profile/me/");
         axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
         isAuthenticated.value = r.data.is_authenticated;
-        username.value = r.data.is_authenticated ? r.data.username : null;
+        userName.value = r.data.is_authenticated ? r.data.username : null;
         role.value = r.data.is_authenticated ? r.data.role : null;
         userId.value = r.data.is_authenticated ? r.data.id : null;
     }
@@ -38,7 +38,7 @@ const useUserStore = defineStore('userStore', () => {
 
     return {
         isAuthenticated,
-        username,
+        userName,
         role,
         userId,
 
@@ -49,5 +49,5 @@ const useUserStore = defineStore('userStore', () => {
 
 })
 
-export { useUserStore };
-export default useUserStore;
+export { useProfileStore };
+export default useProfileStore;

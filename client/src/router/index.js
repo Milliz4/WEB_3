@@ -1,19 +1,22 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import useUserStore from '@/stores/user.js'
-import LoginView from '../components/LoginView.vue'
-import RegisterView from '../components/RegisterView.vue'
-import CatalogView from '../components/CatalogView.vue'
-import ProductView from '../components/ProductView.vue'
-import CartView from '../components/CartView.vue'
-import ProfileView from '../components/ProfileView.vue'
-import CategoriesView from '../components/CategoriesView.vue'
-import ManufacturersView from '../components/Manufacturersview.vue'
-import ProductsView from '../components/ProductsView.vue'
-import OrdersView from '../components/OrdersView.vue'
-import ReviewsView from '../components/ReviewsView.vue'
+import useProfileStore from '@/stores/profileStore.js'
+
+import LoginView from '@/pages/LoginView.vue'
+import RegisterView from '@/pages/RegisterView.vue'
+import CatalogView from '@/pages/CatalogView.vue'
+import ProductView from '@/pages/ProductView.vue'
+import CartView from '@/pages/CartView.vue'
+import ProfileView from '@/pages/ProfileView.vue'
+import CategoriesView from '@/pages/CategoriesView.vue'
+import ManufacturersView from '@/pages/ManufacturersView.vue'
+import ProductsView from '@/pages/ProductsView.vue'
+import OrdersView from '@/pages/OrdersView.vue'
+import ReviewsView from '@/pages/ReviewsView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  linkActiveClass: 'active',
+  linkExactActiveClass: 'active-exact',
   routes: [
     { path: '/login', name: 'login', component: LoginView },
     { path: '/register', name: 'register', component: RegisterView },
@@ -32,21 +35,21 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-  const userStore = useUserStore()
+  const profileStore = useProfileStore()
 
-  if (!userStore.isAuthenticated) {
+  if (!profileStore.isAuthenticated) {
     try {
-      await userStore.fetchMe()
+      await profileStore.fetchMe()
     } catch (e) {
       // бэкенд недоступен — навигацию не роняем
     }
   }
 
-  if (!userStore.isAuthenticated && to.name !== 'login' && to.name !== 'register') {
+  if (!profileStore.isAuthenticated && to.name !== 'login' && to.name !== 'register') {
     return '/login'
   }
 
-  if (to.meta.staffOnly && userStore.role !== 2) {
+  if (to.meta.staffOnly && profileStore.role !== 2) {
     return '/'
   }
 })
