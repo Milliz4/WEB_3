@@ -12,9 +12,7 @@ class Profile(models.Model):  # таблица products_profile
         customer = 1, "Покупатель"
         administrator = 2, "Администратор"
 
-    user = models.OneToOneField("auth.User", on_delete=models.CASCADE, null=True, blank=True)  # null=True, blank=True — разрешаем профиль без пользователя
-    # IntegerField + choices = выпадающий список в админке
-    # default=Role.undefined —  будет 0, если не указали
+    user = models.OneToOneField("auth.User", on_delete=models.CASCADE, null=True, blank=True)  
     role = models.IntegerField("Роль", choices=Role, default=Role.undefined)
     full_name = models.TextField("ФИ", blank=True)
     phone = models.TextField("Телефон", blank=True)

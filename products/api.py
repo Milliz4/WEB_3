@@ -156,16 +156,15 @@ class OrdersViewset(
     @action(detail=False, methods=["GET"], url_path="cart", permission_classes=[IsAuthenticated])
     def get_cart_data(self, request, *args, **kwargs):
         return self.cart_response(get_cart(request.user))
-    #detail-адрес без id. methods - какие http методы принимают, permission_classes - из-за этого покупатель может делать POST в корзину, хотя обычные заказы только читает. Они работают напрямую через get_cart(request.user).
 
-    # добавить товар в корзину, если он там уже есть, увеличиваем количество
+
     @action(detail=False, methods=["POST"], url_path="cart-add", permission_classes=[IsAuthenticated])
     def cart_add(self, request, *args, **kwargs):
         product = get_object_or_404(Product, id=request.data['product'])
         cart = get_cart(request.user)
 
         item = OrderItem.objects.filter(order=cart, product=product).first()
-        if item:#Если товар уже в корзине =+ 1. Иначе создаётся позиция с текущей ценой
+        if item:
             item.quantity += 1
             item.save()
         else:
@@ -274,7 +273,6 @@ class ProfileViewSet(GenericViewSet):
 
     @action(detail=False, url_path="me", methods=['GET', 'PATCH'])
     def get_me(self, request, *args, **kwargs):
-        # PATCH меняет данные профиля
         if request.method == 'PATCH' and self.request.user.is_authenticated:
             profile = self.request.user.profile
             profile.full_name = request.data.get('full_name', profile.full_name)
@@ -342,7 +340,6 @@ class ProfileViewSet(GenericViewSet):
             email=self.request.data.get('email', ''),
         )
 
-        # профиль создался сам (сигнал в models.py), заполняем его
         user.profile.role = Profile.Role.customer
         user.profile.full_name = self.request.data.get('full_name', '')
         user.profile.phone = self.request.data.get('phone', '')

@@ -27,7 +27,6 @@ const message = ref('')
 const category = computed(() => categories.value.find((c) => c.id === product.value.category))
 const manufacturer = computed(() => manufacturers.value.find((m) => m.id === product.value.manufacturer))
 
-// сначала главная картинка, потом фото из альбома
 const images = computed(() => {
   const result = []
   if (product.value.picture) {
@@ -74,7 +73,6 @@ async function onAddToCart() {
 async function onReviewAdd() {
   const formData = new FormData()
 
-  // картинку можно не прикладывать
   const file = reviewPictureRef.value.files[0]
   if (file) {
     formData.append('picture', file)
@@ -102,7 +100,6 @@ async function onReviewEditClick(review) {
 async function onUpdateReview() {
   const formData = new FormData()
 
-  // если новая картинка не выбрана, останется старая
   const file = reviewEditPictureRef.value.files[0]
   if (file) {
     formData.append('picture', file)

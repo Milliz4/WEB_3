@@ -41,7 +41,6 @@ router.beforeEach(async (to) => {
     try {
       await profileStore.fetchMe()
     } catch (e) {
-      // бэкенд недоступен — навигацию не роняем
     }
   }
 

@@ -41,7 +41,6 @@ const productsById = computed(() => {
   return result
 })
 
-// позиции, сгруппированные по заказам
 const itemsByOrder = computed(() => {
   const result = {}
   for (const item of items.value) {
@@ -62,7 +61,6 @@ function orderTotal(order) {
 }
 
 async function fetchOrders() {
-  // сотрудник может выбрать пользователя, чьи заказы показать
   const params = userFilter.value ? { user: userFilter.value } : {}
   const r = await axios.get('/api/orders/', { params })
   orders.value = r.data
