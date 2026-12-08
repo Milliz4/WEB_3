@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import useProfileStore from '@/stores/profileStore.js'
 
 import LoginView from '@/pages/LoginView.vue'
 import RegisterView from '@/pages/RegisterView.vue'
@@ -26,31 +25,12 @@ const router = createRouter({
     { path: '/cart', name: 'cart', component: CartView },
     { path: '/profile', name: 'profile', component: ProfileView },
 
-    { path: '/staff/categories', name: 'staff-categories', component: CategoriesView, meta: { staffOnly: true } },
-    { path: '/staff/manufacturers', name: 'staff-manufacturers', component: ManufacturersView, meta: { staffOnly: true } },
-    { path: '/staff/products', name: 'staff-products', component: ProductsView, meta: { staffOnly: true } },
-    { path: '/staff/orders', name: 'staff-orders', component: OrdersView, meta: { staffOnly: true } },
-    { path: '/staff/reviews', name: 'staff-reviews', component: ReviewsView, meta: { staffOnly: true } },
+    { path: '/staff/categories', name: 'staff-categories', component: CategoriesView },
+    { path: '/staff/manufacturers', name: 'staff-manufacturers', component: ManufacturersView },
+    { path: '/staff/products', name: 'staff-products', component: ProductsView },
+    { path: '/staff/orders', name: 'staff-orders', component: OrdersView },
+    { path: '/staff/reviews', name: 'staff-reviews', component: ReviewsView },
   ],
-})
-
-router.beforeEach(async (to) => {
-  const profileStore = useProfileStore()
-
-  if (!profileStore.isAuthenticated) {
-    try {
-      await profileStore.fetchMe()
-    } catch (e) {
-    }
-  }
-
-  if (!profileStore.isAuthenticated && to.name !== 'login' && to.name !== 'register') {
-    return '/login'
-  }
-
-  if (to.meta.staffOnly && profileStore.role !== 2) {
-    return '/'
-  }
 })
 
 export default router

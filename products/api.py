@@ -1,7 +1,7 @@
 from rest_framework import mixins
 from rest_framework.viewsets import GenericViewSet
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
 from django.contrib.auth.models import User
@@ -36,8 +36,6 @@ from products.serializers import (
 
 from products.permissions import is_staff, IsStaffOrReadOnly
 
-
-# Каталог: покупатель только смотрит, менять может сотрудник
 class CategoriesViewset(
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
@@ -79,6 +77,7 @@ class ProductsViewset(
 
 class ProductPhotosViewset(
     mixins.CreateModelMixin,
+    mixins.UpdateModelMixin,  
     mixins.RetrieveModelMixin,
     mixins.ListModelMixin,
     mixins.DestroyModelMixin,
@@ -89,7 +88,6 @@ class ProductPhotosViewset(
     permission_classes = [IsStaffOrReadOnly]
 
 
-# Адреса: покупатель работает со своими, сотрудник видит все
 class AddressesViewset(
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
@@ -105,8 +103,7 @@ class AddressesViewset(
     def get_queryset(self):
         qs = super().get_queryset()#super() возвращает Address.objects.all() из атрибута queryset
 
-        if is_staff(self.request.user):#Если в адресе есть ?user=5, записи сужаются до пятого пользователя
-# query_params — это часть адреса после ?. Для сотрудника это фильтр с фронтtенда
+        if is_staff(self.request.user):
             user_id = self.request.query_params.get("user")
             if user_id:
                 qs = qs.filter(user_id=user_id)
@@ -121,7 +118,6 @@ def get_cart(user):
         cart = Order.objects.create(user=user, status=Order.StatusType.CART)
     return cart
 
-#покупатель заказы только смотрит, а создаются они из корзины
 class OrdersViewset(
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
@@ -130,13 +126,15 @@ class OrdersViewset(
     mixins.DestroyModelMixin,
     GenericViewSet
 ):
-    queryset = Order.objects.all()#откуда берет категории
-    serializer_class = OrderSerializer#каким сериализатором переводить в джон и назад
+    queryset = Order.objects.all()
+    serializer_class = OrderSerializer
     permission_classes = [IsStaffOrReadOnly]
 
     def get_queryset(self):
-        # Корзины исключаются из списка заказов. сотрудник видит всё и фильтрует по ?user=, покупатель видит только свои.
         qs = super().get_queryset().exclude(status=Order.StatusType.CART)
+
+        if not self.request.user.is_authenticated:
+            return qs.none()
 
         if is_staff(self.request.user):
             user_id = self.request.query_params.get("user")
@@ -146,7 +144,7 @@ class OrdersViewset(
             qs = qs.filter(user=self.request.user)
         return qs
 
-    def cart_response(self, cart):#Вспомогательный метод для ответов корзины. many=True значит, что сериализуется список. .data — готовый список словарей.
+    def cart_response(self, cart):
         items = OrderItem.objects.filter(order=cart)
         return Response({
             'id': cart.id,
@@ -187,7 +185,6 @@ class OrdersViewset(
         address = get_object_or_404(Address, id=request.data['address'], user=request.user)
 
         for item in OrderItem.objects.filter(order=cart):
-            # цена фиксируется на момент заказа
             item.price = item.product.price
             item.save()
 
@@ -211,10 +208,11 @@ class OrderItemsViewset(
     permission_classes = [IsStaffOrReadOnly]
 
     def get_queryset(self):
-        qs = super().get_queryset().exclude(order__status=Order.StatusType.CART)#для сотрудника ?user= превращается в filter(order__user_id=user_id);
-        #для покупателя filter(order__user=request.user)
+        qs = super().get_queryset().exclude(order__status=Order.StatusType.CART)
 
-        # у позиции нет своего юзера, берем его из заказа
+        if not self.request.user.is_authenticated:
+            return qs.none()
+
         if is_staff(self.request.user):
             user_id = self.request.query_params.get("user")
             if user_id:
@@ -224,7 +222,6 @@ class OrderItemsViewset(
         return qs
 
 
-# Отзывы видят все (они в карточке товара), а менять и удалять можно только свои
 class ReviewsViewset(
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
@@ -235,12 +232,12 @@ class ReviewsViewset(
 ):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
         qs = super().get_queryset()
 
-        product_id = self.request.query_params.get("product")#Фильтр ?product=3 работает для всех. Он нужен карточке товара
+        product_id = self.request.query_params.get("product")
         if product_id:
             qs = qs.filter(product_id=product_id)
 
@@ -249,20 +246,18 @@ class ReviewsViewset(
             if user_id:
                 qs = qs.filter(user_id=user_id)
         elif self.action in ("update", "partial_update", "destroy"):
-            qs = qs.filter(user=self.request.user)# Покупателю выборка сужается до своих отзывов только при изменении и удалении, а читать может все. 
-
+            qs = qs.filter(user=self.request.user)
         return qs
 
 class UsersViewset(
     mixins.ListModelMixin,
     GenericViewSet
-):#Только ListModelMixin, можно получить список. Не сотруднику возвращается User.objects.none(). Для сотрудника отдаются id и username через UserSerializer.
+):
     queryset = User.objects.all()
     serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
-        # список пользователей нужен сотруднику для фильтра по юзеру
         if not is_staff(self.request.user):
             return User.objects.none()
         return super().get_queryset()

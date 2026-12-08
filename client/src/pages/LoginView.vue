@@ -8,7 +8,7 @@ const username = ref("");
 const password = ref("");
 
 async function onLoginClick() {
-    profileStore.login(username.value, password.value);
+  await profileStore.login(username.value, password.value);
 }
 </script>
 

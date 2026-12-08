@@ -7,7 +7,7 @@ import useProfileStore from '@/stores/profileStore'
 
 const route = useRoute()
 const profileStore = useProfileStore()
-const { role, userId } = storeToRefs(profileStore)
+const { isAuthenticated, userName } = storeToRefs(profileStore)
 
 const productId = Number(route.params.id)
 
@@ -161,7 +161,7 @@ onBeforeMount(async () => {
       <div>{{ product.stock > 0 ? `В наличии: ${product.stock} шт.` : 'Нет в наличии' }}</div>
 
       <button
-        v-if="role !== 2"
+        v-if="isAuthenticated"
         class="btn btn-primary mt-3"
         :disabled="product.stock === 0"
         @click="onAddToCart"
@@ -174,7 +174,7 @@ onBeforeMount(async () => {
 
   <h4 class="mt-4">Отзывы</h4>
 
-  <form @submit.prevent.stop="onReviewAdd" class="mb-3">
+  <form v-if="isAuthenticated" @submit.prevent.stop="onReviewAdd" class="mb-3">
     <div class="row">
       <div class="col-auto">
         <div class="form-floating">
@@ -217,7 +217,7 @@ onBeforeMount(async () => {
       />
     </div>
     <button
-      v-if="item.user?.id === userId"
+      v-if="item.user?.username === userName"
       class="btn btn-success"
       @click="onReviewEditClick(item)"
       data-bs-toggle="modal"
@@ -226,7 +226,7 @@ onBeforeMount(async () => {
       Изменить
     </button>
     <button
-      v-if="item.user?.id === userId || role === 2"
+      v-if="item.user?.username === userName"
       class="btn btn-danger"
       @click="onReviewRemoveClick(item)"
     >
