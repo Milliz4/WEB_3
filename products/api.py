@@ -35,7 +35,6 @@ from products.serializers import (
     ReviewSerializer,
 )
 
-from products.permissions import is_staff, IsStaffOrReadOnly
 
 class CategoriesViewset(
     mixins.CreateModelMixin,
@@ -47,7 +46,7 @@ class CategoriesViewset(
 ):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
-    permission_classes = [IsStaffOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
 
 class ManufacturersViewset(
@@ -60,7 +59,7 @@ class ManufacturersViewset(
 ):
     queryset = Manufacturer.objects.all()
     serializer_class = ManufacturerSerializer
-    permission_classes = [IsStaffOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
 
 class ProductsViewset(
@@ -73,7 +72,44 @@ class ProductsViewset(
 ):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
-    permission_classes = [IsStaffOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+
+        product_id = self.request.query_params.get("id")
+        if product_id:
+            qs = qs.filter(id=product_id)
+
+        category_id = self.request.query_params.get("category")
+        if category_id:
+            qs = qs.filter(category_id=category_id)
+
+        manufacturer_id = self.request.query_params.get("manufacturer")
+        if manufacturer_id:
+            qs = qs.filter(manufacturer_id=manufacturer_id)
+
+        name = self.request.query_params.get("name")
+        if name:
+            qs = qs.filter(name__icontains=name)
+
+        price_min = self.request.query_params.get("price_min")
+        if price_min:
+            qs = qs.filter(price__gte=price_min)
+
+        price_max = self.request.query_params.get("price_max")
+        if price_max:
+            qs = qs.filter(price__lte=price_max)
+
+        stock_min = self.request.query_params.get("stock_min")
+        if stock_min:
+            qs = qs.filter(stock__gte=stock_min)
+
+        stock_max = self.request.query_params.get("stock_max")
+        if stock_max:
+            qs = qs.filter(stock__lte=stock_max)
+
+        return qs
 
     class StatsSerializer(serializers.Serializer):
         count = serializers.IntegerField()
@@ -105,7 +141,7 @@ class ProductPhotosViewset(
 ):
     queryset = ProductPhoto.objects.all()
     serializer_class = ProductPhotoSerializer
-    permission_classes = [IsStaffOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
 
 class AddressesViewset(
@@ -123,7 +159,7 @@ class AddressesViewset(
     def get_queryset(self):
         qs = super().get_queryset()#super() возвращает Address.objects.all() из атрибута queryset
 
-        if is_staff(self.request.user):
+        if self.request.user.is_superuser:
             user_id = self.request.query_params.get("user")
             if user_id:
                 qs = qs.filter(user_id=user_id)
@@ -148,7 +184,7 @@ class OrdersViewset(
 ):
     queryset = Order.objects.all()
     serializer_class = OrderSerializer
-    permission_classes = [IsStaffOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
         qs = super().get_queryset().exclude(status=Order.StatusType.CART)
@@ -156,7 +192,7 @@ class OrdersViewset(
         if not self.request.user.is_authenticated:
             return qs.none()
 
-        if is_staff(self.request.user):
+        if self.request.user.is_superuser:
             user_id = self.request.query_params.get("user")
             if user_id:
                 qs = qs.filter(user_id=user_id)
@@ -239,7 +275,7 @@ class OrderItemsViewset(
 ):
     queryset = OrderItem.objects.all()
     serializer_class = OrderItemSerializer
-    permission_classes = [IsStaffOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
         qs = super().get_queryset().exclude(order__status=Order.StatusType.CART)
@@ -247,7 +283,7 @@ class OrderItemsViewset(
         if not self.request.user.is_authenticated:
             return qs.none()
 
-        if is_staff(self.request.user):
+        if self.request.user.is_superuser:
             user_id = self.request.query_params.get("user")
             if user_id:
                 qs = qs.filter(order__user_id=user_id)
@@ -275,7 +311,7 @@ class ReviewsViewset(
         if product_id:
             qs = qs.filter(product_id=product_id)
 
-        if is_staff(self.request.user):
+        if self.request.user.is_superuser:
             user_id = self.request.query_params.get("user")
             if user_id:
                 qs = qs.filter(user_id=user_id)
@@ -292,7 +328,7 @@ class UsersViewset(
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
-        if not is_staff(self.request.user):
+        if not self.request.user.is_superuser:
             return User.objects.none()
         return super().get_queryset()
 
@@ -320,7 +356,6 @@ class ProfileViewSet(GenericViewSet):
                 "username": self.request.user.username,
                 "id": self.request.user.id,
                 "role": self.request.user.profile.role,
-                "is_staff": is_staff(self.request.user),
                 "is_superuser": self.request.user.is_superuser,
                 "full_name": self.request.user.profile.full_name,
                 "phone": self.request.user.profile.phone,
