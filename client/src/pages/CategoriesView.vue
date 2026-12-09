@@ -1,10 +1,13 @@
 <script setup>
 import { ref, onBeforeMount } from 'vue'
+import { storeToRefs } from 'pinia'
+import useProfileStore from '@/stores/profileStore'
 import axios from 'axios'
 
 const categories = ref([])
 const categoryToAdd = ref({})
 const categoryToEdit = ref({})
+const { role } = storeToRefs(useProfileStore())
 
 async function fetchCategories() {
   const r = await axios.get('/api/categories/')
@@ -42,7 +45,7 @@ onBeforeMount(async () => {
 <template>
   <h2>Категории</h2>
 
-  <form @submit.prevent.stop="onCategoryAdd">
+  <form v-if="role === 2" @submit.prevent.stop="onCategoryAdd">
     <div class="row">
       <div class="col">
         <div class="form-floating">
@@ -59,6 +62,7 @@ onBeforeMount(async () => {
   <div v-for="item in categories" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
     <div class="flex-fill">{{ item.name }}</div>
     <button
+      v-if="role === 2"
       class="btn btn-success"
       @click="onCategoryEditClick(item)"
       data-bs-toggle="modal"
@@ -66,7 +70,7 @@ onBeforeMount(async () => {
     >
       Изменить
     </button>
-    <button class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
+    <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
   </div>
 
   <div class="modal fade" id="editCategoryModal" tabindex="-1">

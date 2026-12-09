@@ -1,4 +1,4 @@
-from rest_framework import mixins
+from rest_framework import mixins, serializers
 from rest_framework.viewsets import GenericViewSet
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
@@ -9,6 +9,7 @@ from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
 from django.shortcuts import get_object_or_404
+from django.db.models import Avg, Count, Max, Min
 
 from products.models import (
     Address,
@@ -73,6 +74,25 @@ class ProductsViewset(
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     permission_classes = [IsStaffOrReadOnly]
+
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+        avg = serializers.FloatField()
+        max = serializers.DecimalField(max_digits=10, decimal_places=2)
+        min = serializers.DecimalField(max_digits=10, decimal_places=2)
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats = Product.objects.aggregate(
+            count=Count("*"),
+            avg=Avg("price"),
+            max=Max("price"),
+            min=Min("price"),
+        )
+
+        serializer = self.StatsSerializer(instance=stats)
+
+        return Response(serializer.data)
 
 
 class ProductPhotosViewset(
@@ -167,6 +187,20 @@ class OrdersViewset(
             item.save()
         else:
             OrderItem.objects.create(order=cart, product=product, quantity=1, price=product.price)
+        return self.cart_response(cart)
+
+    @action(detail=False, methods=["POST"], url_path="cart-set", permission_classes=[IsAuthenticated])
+    def cart_set(self, request, *args, **kwargs):
+        cart = get_cart(request.user)
+
+        item = get_object_or_404(OrderItem, id=request.data['item'], order=cart)
+        quantity = int(request.data.get('quantity', 1))
+
+        if quantity <= 0:
+            item.delete()
+        else:
+            item.quantity = quantity
+            item.save()
         return self.cart_response(cart)
 
     @action(detail=False, methods=["POST"], url_path="cart-remove", permission_classes=[IsAuthenticated])

@@ -41,8 +41,15 @@ async function fetchAddresses() {
   addresses.value = r.data
 }
 
-async function onAdd(item) {
-  const r = await axios.post('/api/orders/cart-add/', { product: item.product })
+async function onQuantityChange(item, event) {
+  const quantity = Math.max(1, Number(event.target.value) || 1)
+  event.target.value = quantity
+
+  if (quantity === item.quantity) {
+    return
+  }
+
+  const r = await axios.post('/api/orders/cart-set/', { item: item.id, quantity })
   cart.value = r.data
 }
 
@@ -75,9 +82,16 @@ onBeforeMount(async () => {
       <RouterLink :to="`/product/${item.product}`">{{ productsById[item.product]?.name }}</RouterLink>
     </div>
     <div class="flex-fill">{{ productsById[item.product]?.price }} руб.</div>
-    <div class="flex-fill">
-      {{ item.quantity }} шт.
-      <button class="btn btn-outline-secondary btn-sm" @click="onAdd(item)">+</button>
+    <div class="flex-fill d-flex align-items-center gap-1">
+      <input
+        type="number"
+        min="1"
+        class="form-control form-control-sm"
+        style="width: 70px"
+        :value="item.quantity"
+        @change="onQuantityChange(item, $event)"
+      />
+      <span>шт.</span>
     </div>
     <div class="flex-fill">{{ (productsById[item.product]?.price * item.quantity).toFixed(2) }} руб.</div>
     <button class="btn btn-danger" @click="onRemove(item)">Удалить</button>

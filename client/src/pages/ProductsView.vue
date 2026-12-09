@@ -1,5 +1,8 @@
 <script setup>
 import { ref, computed, onBeforeMount } from 'vue'
+import { storeToRefs } from 'pinia'
+import useProfileStore from '@/stores/profileStore'
+
 import axios from 'axios'
 
 const products = ref([])
@@ -12,6 +15,8 @@ const productsPictureRef = ref()
 const productsEditPictureRef = ref()
 const productAddImageUrl = ref()
 const bigImageUrl = ref()
+const stats = ref({})
+const { role } = storeToRefs(useProfileStore())
 
 // альбом фотографий товара
 const albumProduct = ref({})
@@ -59,6 +64,11 @@ async function fetchPhotos() {
   photos.value = r.data
 }
 
+async function fetchStats() {
+  const r = await axios.get('/api/products/stats/')
+  stats.value = r.data
+}
+
 // показываем выбранный файл сразу после выбора
 async function productsAddPictureChange() {
   const file = productsPictureRef.value.files[0]
@@ -86,12 +96,14 @@ async function onProductAdd() {
     },
   })
   await fetchProducts()
+  await fetchStats()
 }
 
 async function onRemoveClick(product) {
   await axios.delete(`/api/products/${product.id}/`)
   await fetchProducts()
   await fetchPhotos()
+  await fetchStats()
 }
 
 async function onProductEditClick(product) {
@@ -158,13 +170,41 @@ onBeforeMount(async () => {
   await fetchCategories()
   await fetchManufacturers()
   await fetchPhotos()
+  await fetchStats()
 })
 </script>
 
 <template>
   <h2>Товары</h2>
 
-  <form @submit.prevent.stop="onProductAdd">
+  <div v-if="role === 2" class="row g-2 mb-3">
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Всего товаров</div>
+        <div class="fs-4">{{ stats.count }}</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Средняя цена</div>
+        <div class="fs-4">{{ Number(stats.avg).toFixed(2) }}</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Максимальная цена</div>
+        <div class="fs-4">{{ Number(stats.max).toFixed(2) }}</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Минимальная цена</div>
+        <div class="fs-4">{{ Number(stats.min).toFixed(2) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <form v-if="role === 2" @submit.prevent.stop="onProductAdd">
     <div class="row">
       <div class="col">
         <div class="form-floating">
@@ -235,6 +275,7 @@ onBeforeMount(async () => {
       />
     </div>
     <button
+      v-if="role === 2"
       class="btn btn-secondary"
       @click="onAlbumClick(item)"
       data-bs-toggle="modal"
@@ -243,6 +284,7 @@ onBeforeMount(async () => {
       Фото
     </button>
     <button
+      v-if="role === 2"
       class="btn btn-success"
       @click="onProductEditClick(item)"
       data-bs-toggle="modal"
@@ -250,7 +292,7 @@ onBeforeMount(async () => {
     >
       Изменить
     </button>
-    <button class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
+    <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
   </div>
 
   <div class="modal fade" id="editProductModal" tabindex="-1">

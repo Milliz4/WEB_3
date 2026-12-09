@@ -1,10 +1,13 @@
 <script setup>
 import { ref, onBeforeMount } from 'vue'
+import { storeToRefs } from 'pinia'
+import useProfileStore from '@/stores/profileStore'
 import axios from 'axios'
 
 const manufacturers = ref([])
 const manufacturerToAdd = ref({})
 const manufacturerToEdit = ref({})
+const { role } = storeToRefs(useProfileStore())
 
 async function fetchManufacturers() {
   const r = await axios.get('/api/manufacturers/')
@@ -42,7 +45,7 @@ onBeforeMount(async () => {
 <template>
   <h2>Производители</h2>
 
-  <form @submit.prevent.stop="onManufacturerAdd">
+  <form v-if="role === 2" @submit.prevent.stop="onManufacturerAdd">
     <div class="row">
       <div class="col">
         <div class="form-floating">
@@ -66,6 +69,7 @@ onBeforeMount(async () => {
     <div class="flex-fill">{{ item.name }}</div>
     <div class="flex-fill">{{ item.country }}</div>
     <button
+      v-if="role === 2"
       class="btn btn-success"
       @click="onManufacturerEditClick(item)"
       data-bs-toggle="modal"
@@ -73,7 +77,7 @@ onBeforeMount(async () => {
     >
       Изменить
     </button>
-    <button class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
+    <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
   </div>
 
   <div class="modal fade" id="editManufacturerModal" tabindex="-1">

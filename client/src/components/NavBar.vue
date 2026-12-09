@@ -1,15 +1,12 @@
 <script setup>
 import { storeToRefs } from "pinia";
-import { useRouter } from "vue-router";
 import useProfileStore from "@/stores/profileStore";
 
-const router = useRouter();
 const profileStore = useProfileStore();
-const { isAuthenticated, userName } = storeToRefs(profileStore);
+const { isAuthenticated, userName, role } = storeToRefs(profileStore);
 
 async function onLogoutButtonClick() {
   await profileStore.logout();
-  router.push("/login");
 }
 </script>
 
@@ -42,25 +39,25 @@ async function onLogoutButtonClick() {
             <router-link class="nav-link" to="/profile">Профиль</router-link>
           </li>
 
-          <li class="nav-item">
+          <li class="nav-item" v-if="role === 2">
             <router-link class="nav-link" to="/staff/categories">Категории</router-link>
           </li>
-          <li class="nav-item">
+          <li class="nav-item" v-if="role === 2">
             <router-link class="nav-link" to="/staff/manufacturers">Производители</router-link>
           </li>
-          <li class="nav-item">
+          <li class="nav-item" v-if="role === 2">
             <router-link class="nav-link" to="/staff/products">Товары</router-link>
           </li>
-          <li class="nav-item">
+          <li class="nav-item" v-if="role === 2">
             <router-link class="nav-link" to="/staff/orders">Заказы</router-link>
           </li>
-          <li class="nav-item">
+          <li class="nav-item" v-if="role === 2">
             <router-link class="nav-link" to="/staff/reviews">Отзывы</router-link>
           </li>
         </ul>
 
         <div class="ms-auto d-flex align-items-center gap-2">
-          <a class="btn btn-outline-secondary" href="/admin">Панель администратора</a>
+          <a v-if="role === 2" class="btn btn-outline-secondary" href="/admin">Панель администратора</a>
           <span v-if="isAuthenticated">Авторизован: {{ userName }}</span>
           <button v-if="isAuthenticated" class="btn btn-outline-success" @click="onLogoutButtonClick">
             Выйти

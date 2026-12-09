@@ -1,5 +1,7 @@
 <script setup>
 import { ref, computed, onBeforeMount } from 'vue'
+import { storeToRefs } from 'pinia'
+import useProfileStore from '@/stores/profileStore'
 import axios from 'axios'
 
 const reviews = ref([])
@@ -7,6 +9,7 @@ const users = ref([])
 const products = ref([])
 const userFilter = ref('')
 const bigImageUrl = ref()
+const { role } = storeToRefs(useProfileStore())
 
 const productsById = computed(() => {
   const result = {}
@@ -47,7 +50,7 @@ onBeforeMount(async () => {
 <template>
   <h2>Отзывы</h2>
 
-  <div class="row mb-3">
+  <div v-if="role === 2" class="row mb-3">
     <div class="col-auto">
       <div class="form-floating">
         <select class="form-select" v-model="userFilter" @change="fetchReviews">
@@ -77,7 +80,7 @@ onBeforeMount(async () => {
         alt=""
       />
     </div>
-    <button class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
+    <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
   </div>
 
   <div class="modal fade" id="imageModal" tabindex="-1">

@@ -1,5 +1,7 @@
 <script setup>
 import { ref, computed, onBeforeMount } from 'vue'
+import { storeToRefs } from 'pinia'
+import useProfileStore from '@/stores/profileStore'
 import axios from 'axios'
 
 const orders = ref([])
@@ -9,6 +11,7 @@ const items = ref([])
 const products = ref([])
 const orderToEdit = ref({})
 const userFilter = ref('')
+const { role } = storeToRefs(useProfileStore())
 
 const statuses = [
   { id: 'CREATED', name: 'Создан' },
@@ -114,7 +117,7 @@ onBeforeMount(async () => {
 <template>
   <h2>Заказы</h2>
 
-  <div class="row mb-3">
+  <div v-if="role === 2" class="row mb-3">
     <div class="col-auto">
       <div class="form-floating">
         <select class="form-select" v-model="userFilter" @change="fetchOrders">
@@ -145,6 +148,7 @@ onBeforeMount(async () => {
     </div>
     <div class="flex-fill">{{ statusesById[item.status]?.name }}</div>
     <button
+      v-if="role === 2"
       class="btn btn-success"
       @click="onOrderEditClick(item)"
       data-bs-toggle="modal"
@@ -152,7 +156,7 @@ onBeforeMount(async () => {
     >
       Статус
     </button>
-    <button class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
+    <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
   </div>
 
   <div class="modal fade" id="editOrderModal" tabindex="-1">
