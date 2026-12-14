@@ -48,6 +48,15 @@ class CategoriesViewset(
     serializer_class = CategorySerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
 
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(count=Count("*"))
+        serializer = self.StatsSerializer(instance=stats)
+        return Response(serializer.data)
+
 
 class ManufacturersViewset(
     mixins.CreateModelMixin,
@@ -60,6 +69,15 @@ class ManufacturersViewset(
     queryset = Manufacturer.objects.all()
     serializer_class = ManufacturerSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
+
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(count=Count("*"))
+        serializer = self.StatsSerializer(instance=stats)
+        return Response(serializer.data)
 
 
 class ProductsViewset(
@@ -200,6 +218,15 @@ class OrdersViewset(
             qs = qs.filter(user=self.request.user)
         return qs
 
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(count=Count("*"))
+        serializer = self.StatsSerializer(instance=stats)
+        return Response(serializer.data)
+
     def cart_response(self, cart):
         items = OrderItem.objects.filter(order=cart)
         return Response({
@@ -291,6 +318,23 @@ class OrderItemsViewset(
             qs = qs.filter(order__user=self.request.user)
         return qs
 
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+        avg = serializers.FloatField()
+        max = serializers.DecimalField(max_digits=10, decimal_places=2)
+        min = serializers.DecimalField(max_digits=10, decimal_places=2)
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(
+            count=Count("*"),
+            avg=Avg("price"),
+            max=Max("price"),
+            min=Min("price"),
+        )
+        serializer = self.StatsSerializer(instance=stats)
+        return Response(serializer.data)
+
 
 class ReviewsViewset(
     mixins.CreateModelMixin,
@@ -319,6 +363,23 @@ class ReviewsViewset(
             qs = qs.filter(user=self.request.user)
         return qs
 
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+        avg = serializers.FloatField()
+        max = serializers.IntegerField()
+        min = serializers.IntegerField()
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(
+            count=Count("*"),
+            avg=Avg("rating"),
+            max=Max("rating"),
+            min=Min("rating"),
+        )
+        serializer = self.StatsSerializer(instance=stats)
+        return Response(serializer.data)
+
 class UsersViewset(
     mixins.ListModelMixin,
     GenericViewSet
@@ -331,6 +392,15 @@ class UsersViewset(
         if not self.request.user.is_superuser:
             return User.objects.none()
         return super().get_queryset()
+
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(count=Count("*"))
+        serializer = self.StatsSerializer(instance=stats)
+        return Response(serializer.data)
 
 
 class ProfileViewSet(GenericViewSet):

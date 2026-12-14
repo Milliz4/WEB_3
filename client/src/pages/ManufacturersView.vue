@@ -5,6 +5,7 @@ import useProfileStore from '@/stores/profileStore'
 import axios from 'axios'
 
 const manufacturers = ref([])
+const stats = ref(null)
 const manufacturerToAdd = ref({})
 const manufacturerToEdit = ref({})
 const { role } = storeToRefs(useProfileStore())
@@ -12,6 +13,11 @@ const { role } = storeToRefs(useProfileStore())
 async function fetchManufacturers() {
   const r = await axios.get('/api/manufacturers/')
   manufacturers.value = r.data
+}
+
+async function fetchStats() {
+  const r = await axios.get('/api/manufacturers/stats/')
+  stats.value = r.data
 }
 
 async function onManufacturerAdd() {
@@ -39,11 +45,21 @@ async function onUpdateManufacturer() {
 
 onBeforeMount(async () => {
   await fetchManufacturers()
+  await fetchStats()
 })
 </script>
 
 <template>
   <h2>Производители</h2>
+
+  <div v-if="stats" class="row g-2 mb-3">
+    <div class="col-auto">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Всего производителей</div>
+        <div class="fs-4">{{ stats.count }}</div>
+      </div>
+    </div>
+  </div>
 
   <form v-if="role === 2" @submit.prevent.stop="onManufacturerAdd">
     <div class="row">

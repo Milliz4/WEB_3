@@ -11,6 +11,8 @@ const items = ref([])
 const products = ref([])
 const orderToEdit = ref({})
 const userFilter = ref('')
+const orderStats = ref(null)
+const itemStats = ref(null)
 const { role } = storeToRefs(useProfileStore())
 
 const statuses = [
@@ -84,6 +86,16 @@ async function fetchItems() {
   items.value = r.data
 }
 
+async function fetchStats() {
+  const params = userFilter.value ? { user: userFilter.value } : {}
+  const [o, i] = await Promise.all([
+    axios.get('/api/orders/stats/', { params }),
+    axios.get('/api/order-items/stats/', { params }),
+  ])
+  orderStats.value = o.data
+  itemStats.value = i.data
+}
+
 async function fetchProducts() {
   const r = await axios.get('/api/products/')
   products.value = r.data
@@ -111,11 +123,45 @@ onBeforeMount(async () => {
   await fetchAddresses()
   await fetchItems()
   await fetchProducts()
+  await fetchStats()
 })
 </script>
 
 <template>
   <h2>Заказы</h2>
+
+  <div v-if="orderStats && itemStats" class="row g-2 mb-3">
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Всего заказов</div>
+        <div class="fs-4">{{ orderStats.count }}</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Позиций в заказах</div>
+        <div class="fs-4">{{ itemStats.count }}</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Средняя цена позиции</div>
+        <div class="fs-4">{{ Number(itemStats.avg).toFixed(2) }}</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Максимальная цена позиции</div>
+        <div class="fs-4">{{ Number(itemStats.max).toFixed(2) }}</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Минимальная цена позиции</div>
+        <div class="fs-4">{{ Number(itemStats.min).toFixed(2) }}</div>
+      </div>
+    </div>
+  </div>
 
   <div v-if="role === 2" class="row mb-3">
     <div class="col-auto">

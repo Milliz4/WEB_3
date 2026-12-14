@@ -8,6 +8,7 @@ const reviews = ref([])
 const users = ref([])
 const products = ref([])
 const userFilter = ref('')
+const stats = ref(null)
 const bigImageUrl = ref()
 const { role } = storeToRefs(useProfileStore())
 
@@ -35,6 +36,12 @@ async function fetchProducts() {
   products.value = r.data
 }
 
+async function fetchStats() {
+  const params = userFilter.value ? { user: userFilter.value } : {}
+  const r = await axios.get('/api/reviews/stats/', { params })
+  stats.value = r.data
+}
+
 async function onRemoveClick(review) {
   await axios.delete(`/api/reviews/${review.id}/`)
   await fetchReviews()
@@ -44,11 +51,39 @@ onBeforeMount(async () => {
   await fetchReviews()
   await fetchUsers()
   await fetchProducts()
+  await fetchStats()
 })
 </script>
 
 <template>
   <h2>Отзывы</h2>
+
+  <div v-if="stats" class="row g-2 mb-3">
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Всего отзывов</div>
+        <div class="fs-4">{{ stats.count }}</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Средняя оценка</div>
+        <div class="fs-4">{{ Number(stats.avg).toFixed(2) }}</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Максимальная оценка</div>
+        <div class="fs-4">{{ stats.max }}</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Минимальная оценка</div>
+        <div class="fs-4">{{ stats.min }}</div>
+      </div>
+    </div>
+  </div>
 
   <div v-if="role === 2" class="row mb-3">
     <div class="col-auto">

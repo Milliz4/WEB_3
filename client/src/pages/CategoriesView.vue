@@ -5,6 +5,7 @@ import useProfileStore from '@/stores/profileStore'
 import axios from 'axios'
 
 const categories = ref([])
+const stats = ref(null)
 const categoryToAdd = ref({})
 const categoryToEdit = ref({})
 const { role } = storeToRefs(useProfileStore())
@@ -12,6 +13,11 @@ const { role } = storeToRefs(useProfileStore())
 async function fetchCategories() {
   const r = await axios.get('/api/categories/')
   categories.value = r.data
+}
+
+async function fetchStats() {
+  const r = await axios.get('/api/categories/stats/')
+  stats.value = r.data
 }
 
 async function onCategoryAdd() {
@@ -39,11 +45,21 @@ async function onUpdateCategory() {
 
 onBeforeMount(async () => {
   await fetchCategories()
+  await fetchStats()
 })
 </script>
 
 <template>
   <h2>Категории</h2>
+
+  <div v-if="stats" class="row g-2 mb-3">
+    <div class="col-auto">
+      <div class="border rounded-3 p-2">
+        <div class="small text-muted">Всего категорий</div>
+        <div class="fs-4">{{ stats.count }}</div>
+      </div>
+    </div>
+  </div>
 
   <form v-if="role === 2" @submit.prevent.stop="onCategoryAdd">
     <div class="row">
