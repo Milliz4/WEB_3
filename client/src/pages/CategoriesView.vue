@@ -75,19 +75,23 @@ onBeforeMount(async () => {
     </div>
   </form>
 
-  <div v-for="item in categories" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
-    <div class="flex-fill">{{ item.name }}</div>
-    <button
-      v-if="role === 2"
-      class="btn btn-success"
-      @click="onCategoryEditClick(item)"
-      data-bs-toggle="modal"
-      data-bs-target="#editCategoryModal"
-    >
-      Изменить
-    </button>
-    <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
-  </div>
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Название</th>
+        <th v-if="role === 2" class="text-end">Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="item in categories">
+        <td>{{ item.name }}</td>
+        <td v-if="role === 2" class="text-end">
+          <button class="btn btn-sm btn-success me-1" @click="onCategoryEditClick(item)" data-bs-toggle="modal" data-bs-target="#editCategoryModal">Изменить</button>
+          <button class="btn btn-sm btn-danger" @click="onRemoveClick(item)">Удалить</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 
   <div class="modal fade" id="editCategoryModal" tabindex="-1">
     <div class="modal-dialog">

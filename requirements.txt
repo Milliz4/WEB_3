@@ -4,3 +4,4 @@ pillow
 pytest-django
 model-bakery
 Faker==40.54.0
+openpyxl

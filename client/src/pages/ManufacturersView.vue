@@ -81,20 +81,32 @@ onBeforeMount(async () => {
     </div>
   </form>
 
-  <div v-for="item in manufacturers" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
-    <div class="flex-fill">{{ item.name }}</div>
-    <div class="flex-fill">{{ item.country }}</div>
-    <button
-      v-if="role === 2"
-      class="btn btn-success"
-      @click="onManufacturerEditClick(item)"
-      data-bs-toggle="modal"
-      data-bs-target="#editManufacturerModal"
-    >
-      Изменить
-    </button>
-    <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
-  </div>
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Название</th>
+        <th>Страна</th>
+        <th v-if="role === 2" class="text-end">Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="item in manufacturers">
+        <td>{{ item.name }}</td>
+        <td>{{ item.country }}</td>
+        <td v-if="role === 2" class="text-end">
+          <button
+            class="btn btn-sm btn-success me-1"
+            @click="onManufacturerEditClick(item)"
+            data-bs-toggle="modal"
+            data-bs-target="#editManufacturerModal"
+          >
+            Изменить
+          </button>
+          <button class="btn btn-sm btn-danger" @click="onRemoveClick(item)">Удалить</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 
   <div class="modal fade" id="editManufacturerModal" tabindex="-1">
     <div class="modal-dialog">

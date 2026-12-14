@@ -77,25 +77,35 @@ onBeforeMount(async () => {
     Корзина пуста, выберите товары в <RouterLink to="/">каталоге</RouterLink>
   </div>
 
-  <div v-for="item in cart.items" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
-    <div class="flex-fill">
-      <RouterLink :to="`/product/${item.product}`">{{ productsById[item.product]?.name }}</RouterLink>
-    </div>
-    <div class="flex-fill">{{ productsById[item.product]?.price }} руб.</div>
-    <div class="flex-fill d-flex align-items-center gap-1">
-      <input
-        type="number"
-        min="1"
-        class="form-control form-control-sm"
-        style="width: 70px"
-        :value="item.quantity"
-        @change="onQuantityChange(item, $event)"
-      />
-      <span>шт.</span>
-    </div>
-    <div class="flex-fill">{{ (productsById[item.product]?.price * item.quantity).toFixed(2) }} руб.</div>
-    <button class="btn btn-danger" @click="onRemove(item)">Удалить</button>
-  </div>
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Товар</th>
+        <th>Цена</th>
+        <th>Кол-во</th>
+        <th>Сумма</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="item in cart.items">
+        <td><RouterLink :to="`/product/${item.product}`">{{ productsById[item.product]?.name }}</RouterLink></td>
+        <td>{{ productsById[item.product]?.price }} руб.</td>
+        <td>
+          <input
+            type="number"
+            min="1"
+            class="form-control form-control-sm"
+            style="width: 70px"
+            :value="item.quantity"
+            @change="onQuantityChange(item, $event)"
+          />
+        </td>
+        <td>{{ (productsById[item.product]?.price * item.quantity).toFixed(2) }} руб.</td>
+        <td class="text-end"><button class="btn btn-sm btn-danger" @click="onRemove(item)">Удалить</button></td>
+      </tr>
+    </tbody>
+  </table>
 
   <div v-if="cart.items.length > 0" class="mt-3">
     <h4>Итого: {{ total.toFixed(2) }} руб.</h4>

@@ -177,6 +177,8 @@ onBeforeMount(async () => {
 <template>
   <h2>Товары</h2>
 
+  <a v-if="role === 2" href="/api/products/generate-excel/" class="btn btn-outline-primary mb-3">Скачать excel</a>
+
   <div v-if="role === 2" class="row g-2 mb-3">
     <div class="col">
       <div class="border rounded-3 p-2">
@@ -257,43 +259,44 @@ onBeforeMount(async () => {
     </div>
   </form>
 
-  <div v-for="item in products" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
-    <div class="flex-fill">{{ item.name }}</div>
-    <div class="flex-fill">{{ item.price }} руб.</div>
-    <div class="flex-fill">{{ item.stock }} шт.</div>
-    <div class="flex-fill">{{ categoriesById[item.category]?.name }}</div>
-    <div class="flex-fill">{{ manufacturersById[item.manufacturer]?.name }}</div>
-    <div class="flex-fill">
-      <img
-        v-if="item.picture"
-        :src="item.picture"
-        style="max-height: 60px; cursor: pointer"
-        data-bs-toggle="modal"
-        data-bs-target="#imageModal"
-        @click="bigImageUrl = item.picture"
-        alt=""
-      />
-    </div>
-    <button
-      v-if="role === 2"
-      class="btn btn-secondary"
-      @click="onAlbumClick(item)"
-      data-bs-toggle="modal"
-      data-bs-target="#albumModal"
-    >
-      Фото
-    </button>
-    <button
-      v-if="role === 2"
-      class="btn btn-success"
-      @click="onProductEditClick(item)"
-      data-bs-toggle="modal"
-      data-bs-target="#editProductModal"
-    >
-      Изменить
-    </button>
-    <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
-  </div>
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Название</th>
+        <th>Цена</th>
+        <th>Остаток</th>
+        <th>Категория</th>
+        <th>Производитель</th>
+        <th>Фото</th>
+        <th v-if="role === 2" class="text-end">Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="item in products">
+        <td>{{ item.name }}</td>
+        <td>{{ item.price }} руб.</td>
+        <td>{{ item.stock }} шт.</td>
+        <td>{{ categoriesById[item.category]?.name }}</td>
+        <td>{{ manufacturersById[item.manufacturer]?.name }}</td>
+        <td>
+          <img
+            v-if="item.picture"
+            :src="item.picture"
+            style="max-height: 60px; cursor: pointer"
+            data-bs-toggle="modal"
+            data-bs-target="#imageModal"
+            @click="bigImageUrl = item.picture"
+            alt=""
+          />
+        </td>
+        <td v-if="role === 2" class="text-end">
+          <button class="btn btn-sm btn-secondary me-1" @click="onAlbumClick(item)" data-bs-toggle="modal" data-bs-target="#albumModal">Фото</button>
+          <button class="btn btn-sm btn-success me-1" @click="onProductEditClick(item)" data-bs-toggle="modal" data-bs-target="#editProductModal">Изменить</button>
+          <button class="btn btn-sm btn-danger" @click="onRemoveClick(item)">Удалить</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 
   <div class="modal fade" id="editProductModal" tabindex="-1">
     <div class="modal-dialog">

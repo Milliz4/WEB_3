@@ -4,6 +4,9 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
+from openpyxl import Workbook
+from django.http import FileResponse
+
 from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
@@ -147,6 +150,41 @@ class ProductsViewset(
         serializer = self.StatsSerializer(instance=stats)
 
         return Response(serializer.data)
+
+    @action(methods=['GET'], detail=False, url_path='generate-excel')
+    def generate_excel(self, request, *args, **kwargs):
+        wb = Workbook()
+        ws = wb.active
+        products = self.get_queryset().select_related('category', 'manufacturer')
+
+        ws.append(["Название", "Цена", "Остаток", "Категория", "Производитель"])
+
+        for p in products:
+            ws.append([
+                p.name,
+                p.price,
+                p.stock,
+                p.category.name if p.category else None,
+                p.manufacturer.name if p.manufacturer else None,
+            ])
+
+        ws.column_dimensions['A'].width = 40
+        ws.column_dimensions['B'].width = 12
+        ws.column_dimensions['C'].width = 12
+        ws.column_dimensions['D'].width = 20
+        ws.column_dimensions['E'].width = 20
+
+        import io
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+
+        response = FileResponse(
+            buffer,
+            as_attachment=True,
+            filename="Выгрузка.xlsx"
+        )
+        return response
 
 
 class ProductPhotosViewset(

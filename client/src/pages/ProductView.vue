@@ -201,38 +201,48 @@ onBeforeMount(async () => {
 
   <div v-if="reviews.length === 0">Отзывов пока нет</div>
 
-  <div v-for="item in reviews" :key="item.id" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
-    <div class="flex-fill">{{ item.user?.username }}</div>
-    <div class="flex-fill">{{ item.rating }} / 5</div>
-    <div class="flex-fill">{{ item.text }}</div>
-    <div class="flex-fill">
-      <img
-        v-if="item.picture"
-        :src="item.picture"
-        style="max-height: 60px; cursor: pointer"
-        data-bs-toggle="modal"
-        data-bs-target="#imageModal"
-        @click="bigImageUrl = item.picture"
-        alt=""
-      />
-    </div>
-    <button
-      v-if="item.user?.username === userName"
-      class="btn btn-success"
-      @click="onReviewEditClick(item)"
-      data-bs-toggle="modal"
-      data-bs-target="#editReviewModal"
-    >
-      Изменить
-    </button>
-    <button
-      v-if="item.user?.username === userName"
-      class="btn btn-danger"
-      @click="onReviewRemoveClick(item)"
-    >
-      Удалить
-    </button>
-  </div>
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Пользователь</th>
+        <th>Оценка</th>
+        <th>Отзыв</th>
+        <th>Фото</th>
+        <th class="text-end">Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="item in reviews" :key="item.id">
+        <td>{{ item.user?.username }}</td>
+        <td>{{ item.rating }} / 5</td>
+        <td>{{ item.text }}</td>
+        <td>
+          <img
+            v-if="item.picture"
+            :src="item.picture"
+            style="max-height: 60px; cursor: pointer"
+            data-bs-toggle="modal"
+            data-bs-target="#imageModal"
+            @click="bigImageUrl = item.picture"
+            alt=""
+          />
+        </td>
+        <td class="text-end">
+          <template v-if="item.user?.username === userName">
+            <button
+              class="btn btn-sm btn-success me-1"
+              @click="onReviewEditClick(item)"
+              data-bs-toggle="modal"
+              data-bs-target="#editReviewModal"
+            >
+              Изменить
+            </button>
+            <button class="btn btn-sm btn-danger" @click="onReviewRemoveClick(item)">Удалить</button>
+          </template>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 
   <div class="modal fade" id="editReviewModal" tabindex="-1">
     <div class="modal-dialog">

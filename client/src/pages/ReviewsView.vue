@@ -99,24 +99,40 @@ onBeforeMount(async () => {
 
   <div v-if="reviews.length === 0">Отзывов нет</div>
 
-  <div v-for="item in reviews" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
-    <div class="flex-fill">{{ productsById[item.product]?.name }}</div>
-    <div class="flex-fill">{{ item.user?.username }}</div>
-    <div class="flex-fill">{{ item.rating }} / 5</div>
-    <div class="flex-fill">{{ item.text }}</div>
-    <div class="flex-fill">
-      <img
-        v-if="item.picture"
-        :src="item.picture"
-        style="max-height: 60px; cursor: pointer"
-        data-bs-toggle="modal"
-        data-bs-target="#imageModal"
-        @click="bigImageUrl = item.picture"
-        alt=""
-      />
-    </div>
-    <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
-  </div>
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Товар</th>
+        <th>Пользователь</th>
+        <th>Оценка</th>
+        <th>Текст</th>
+        <th>Фото</th>
+        <th v-if="role === 2" class="text-end">Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="item in reviews">
+        <td>{{ productsById[item.product]?.name }}</td>
+        <td>{{ item.user?.username }}</td>
+        <td>{{ item.rating }} / 5</td>
+        <td>{{ item.text }}</td>
+        <td>
+          <img
+            v-if="item.picture"
+            :src="item.picture"
+            style="max-height: 60px; cursor: pointer"
+            data-bs-toggle="modal"
+            data-bs-target="#imageModal"
+            @click="bigImageUrl = item.picture"
+            alt=""
+          />
+        </td>
+        <td v-if="role === 2" class="text-end">
+          <button class="btn btn-sm btn-danger" @click="onRemoveClick(item)">Удалить</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 
   <div class="modal fade" id="imageModal" tabindex="-1">
     <div class="modal-dialog modal-lg">

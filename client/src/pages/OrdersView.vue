@@ -177,33 +177,39 @@ onBeforeMount(async () => {
 
   <div v-if="orders.length === 0">Заказов нет</div>
 
-  <div v-for="item in orders" class="d-flex gap-2 align-items-center p-2 mt-2 border rounded-3">
-    <div class="flex-fill">
-      <strong>Заказ #{{ item.id }}</strong>
-      <div class="small text-muted">{{ new Date(item.created_at).toLocaleString('ru-RU') }}</div>
-    </div>
-    <div class="flex-fill">{{ item.user?.username }}</div>
-    <div class="flex-fill">
-      {{ addressesById[item.address]?.city }}, {{ addressesById[item.address]?.street }}
-    </div>
-    <div class="flex-fill">
-      <div v-for="i in itemsByOrder[item.id]" class="small">
-        {{ productsById[i.product]?.name }}, {{ i.quantity }} шт. по {{ i.price }} руб.
-      </div>
-      <strong>Итого: {{ orderTotal(item) }} руб.</strong>
-    </div>
-    <div class="flex-fill">{{ statusesById[item.status]?.name }}</div>
-    <button
-      v-if="role === 2"
-      class="btn btn-success"
-      @click="onOrderEditClick(item)"
-      data-bs-toggle="modal"
-      data-bs-target="#editOrderModal"
-    >
-      Статус
-    </button>
-    <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">Удалить</button>
-  </div>
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Заказ</th>
+        <th>Пользователь</th>
+        <th>Адрес</th>
+        <th>Позиции</th>
+        <th>Статус</th>
+        <th v-if="role === 2" class="text-end">Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="item in orders">
+        <td>
+          <strong>#{{ item.id }}</strong>
+          <div class="small text-muted">{{ new Date(item.created_at).toLocaleString('ru-RU') }}</div>
+        </td>
+        <td>{{ item.user?.username }}</td>
+        <td>{{ addressesById[item.address]?.city }}, {{ addressesById[item.address]?.street }}</td>
+        <td>
+          <div v-for="i in itemsByOrder[item.id]" class="small">
+            {{ productsById[i.product]?.name }}, {{ i.quantity }} шт. по {{ i.price }} руб.
+          </div>
+          <strong>Итого: {{ orderTotal(item) }} руб.</strong>
+        </td>
+        <td>{{ statusesById[item.status]?.name }}</td>
+        <td v-if="role === 2" class="text-end">
+          <button class="btn btn-sm btn-success me-1" @click="onOrderEditClick(item)" data-bs-toggle="modal" data-bs-target="#editOrderModal">Статус</button>
+          <button class="btn btn-sm btn-danger" @click="onRemoveClick(item)">Удалить</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 
   <div class="modal fade" id="editOrderModal" tabindex="-1">
     <div class="modal-dialog">
