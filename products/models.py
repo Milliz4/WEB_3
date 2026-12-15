@@ -16,6 +16,7 @@ class Profile(models.Model):  # таблица products_profile
     role = models.IntegerField("Роль", choices=Role, default=Role.undefined)
     full_name = models.TextField("ФИ", blank=True)
     phone = models.TextField("Телефон", blank=True)
+    totp_key = models.TextField("TOTP ключа", null=True, blank=True)
 
     class Meta: # как называется таблица в меню в админке
         verbose_name = "Профиль"

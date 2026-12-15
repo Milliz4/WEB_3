@@ -54,6 +54,9 @@ async function onLogoutButtonClick() {
           <li class="nav-item" v-if="role === 2">
             <router-link class="nav-link" to="/staff/reviews">Отзывы</router-link>
           </li>
+          <li class="nav-item" v-if="role === 2">
+            <router-link class="nav-link" to="/totp">TOTP</router-link>
+          </li>
         </ul>
 
         <div class="ms-auto d-flex align-items-center gap-2">

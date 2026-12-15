@@ -1,19 +1,18 @@
-from rest_framework.permissions import BasePermission, SAFE_METHODS
+import datetime
 
-from products.models import Profile
+from rest_framework.permissions import BasePermission
 
 
-def is_staff(user):
-    # сотрудник - это суперюзер или пользователь с ролью «Администратор» в профиле
-    if not user.is_authenticated:
-        return False
-    if user.is_superuser:
-        return True
-    return user.profile.role == Profile.Role.administrator# Profile создаётся сигналом post_save из models
+class TotpRequired(BasePermission):
+    message = "Вы двойную авторизацию не прошли"
 
-class IsStaffOrReadOnly(BasePermission):
     def has_permission(self, request, view):
-        if request.method in SAFE_METHODS:
-            return True
+        totp_timeout = request.session.get('totp_timeout')
 
-        return is_staff(request.user)
+        if not totp_timeout:
+            return False
+
+        if totp_timeout < datetime.datetime.now().timestamp():
+            return False
+
+        return bool(request.user and request.session.get('totp_activated', False))

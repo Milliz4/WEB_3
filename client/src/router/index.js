@@ -11,6 +11,7 @@ import ManufacturersView from '@/pages/ManufacturersView.vue'
 import ProductsView from '@/pages/ProductsView.vue'
 import OrdersView from '@/pages/OrdersView.vue'
 import ReviewsView from '@/pages/ReviewsView.vue'
+import TOTPPage from '@/pages/TOTPPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -30,6 +31,8 @@ const router = createRouter({
     { path: '/staff/products', name: 'staff-products', component: ProductsView },
     { path: '/staff/orders', name: 'staff-orders', component: OrdersView },
     { path: '/staff/reviews', name: 'staff-reviews', component: ReviewsView },
+
+    { path: '/totp', name: 'totp', component: TOTPPage },
   ],
 })
 

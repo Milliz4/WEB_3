@@ -4,6 +4,10 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
+import datetime
+
+import pyotp
+
 from openpyxl import Workbook
 from django.http import FileResponse
 
@@ -37,6 +41,8 @@ from products.serializers import (
     OrderItemSerializer,
     ReviewSerializer,
 )
+
+from products.permissions import TotpRequired
 
 
 class CategoriesViewset(
@@ -94,6 +100,12 @@ class ProductsViewset(
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_permissions(self):
+        if self.action in ['update', 'partial_update', 'destroy']:
+            return [TotpRequired()]
+
+        return super().get_permissions()
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -443,6 +455,37 @@ class UsersViewset(
 
 class ProfileViewSet(GenericViewSet):
     queryset = User.objects.all()
+
+    @action(detail=False, url_path="refresh-totp", methods=['POST'])
+    def refresh_totp(self, request, *args, **kwargs):
+        random_str = pyotp.random_base32()
+        self.request.user.profile.totp_key = random_str
+        self.request.user.profile.save()
+
+        k = pyotp.totp.TOTP(self.request.user.profile.totp_key)
+
+        url = k.provisioning_uri(name=self.request.user.username, issuer_name="Магазин")
+        return Response({
+            "url": url
+        })
+
+    @action(detail=False, url_path="validate-totp", methods=["POST"])
+    def validate_totp(self, request, *args, **kwargs):
+        class InnerSerializer(serializers.Serializer):
+            key = serializers.CharField()
+
+        serializer = InnerSerializer(data=self.request.data)
+        serializer.is_valid()
+
+        k = pyotp.totp.TOTP(self.request.user.profile.totp_key)
+
+        if k.verify(serializer.validated_data['key']):
+            request.session["totp_activated"] = True
+            request.session['totp_timeout'] = datetime.datetime.now().timestamp() + 30
+            return Response({'status': 'ok'})
+
+        request.session["totp_activated"] = False
+        return Response({'status': 'resticted'})
 
     @action(detail=False, url_path="me", methods=['GET', 'PATCH'])
     def get_me(self, request, *args, **kwargs):
