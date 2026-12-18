@@ -26,6 +26,10 @@ const total = computed(() => {
   return sum
 })
 
+function itemTotal(item) {
+  return (productsById.value[item.product]?.price * item.quantity).toFixed(2)
+}
+
 async function fetchCart() {
   const r = await axios.get('/api/orders/cart/')
   cart.value = r.data
@@ -42,7 +46,11 @@ async function fetchAddresses() {
 }
 
 async function onQuantityChange(item, event) {
-  const quantity = Math.max(1, Number(event.target.value) || 1)
+  let quantity = Number(event.target.value)
+
+  if (!quantity || quantity < 1) {
+    quantity = 1
+  }
   event.target.value = quantity
 
   if (quantity === item.quantity) {
@@ -101,7 +109,7 @@ onBeforeMount(async () => {
             @change="onQuantityChange(item, $event)"
           />
         </td>
-        <td>{{ (productsById[item.product]?.price * item.quantity).toFixed(2) }} руб.</td>
+        <td>{{ itemTotal(item) }} руб.</td>
         <td class="text-end"><button class="btn btn-sm btn-danger" @click="onRemove(item)">Удалить</button></td>
       </tr>
     </tbody>

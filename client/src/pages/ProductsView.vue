@@ -18,7 +18,6 @@ const bigImageUrl = ref()
 const stats = ref({})
 const { role } = storeToRefs(useProfileStore())
 
-// альбом фотографий товара
 const albumProduct = ref({})
 const albumPhotoUrl = ref()
 const albumPhotosRef = ref()
@@ -39,7 +38,6 @@ const manufacturersById = computed(() => {
   return result
 })
 
-// фотографии только того товара, чей альбом открыт
 const albumPhotos = computed(() => {
   return photos.value.filter((p) => p.product === albumProduct.value.id)
 })
@@ -69,7 +67,6 @@ async function fetchStats() {
   stats.value = r.data
 }
 
-// показываем выбранный файл сразу после выбора
 async function productsAddPictureChange() {
   const file = productsPictureRef.value.files[0]
   productAddImageUrl.value = file ? URL.createObjectURL(file) : undefined
@@ -78,7 +75,6 @@ async function productsAddPictureChange() {
 async function onProductAdd() {
   const formData = new FormData()
 
-  // файл добавляем только если он выбран
   const file = productsPictureRef.value.files[0]
   if (file) {
     formData.append('picture', file)
@@ -114,7 +110,6 @@ async function onProductEditClick(product) {
 async function onUpdateProduct() {
   const formData = new FormData()
 
-  // если новый файл не выбран, старая картинка останется как есть
   const file = productsEditPictureRef.value.files[0]
   if (file) {
     formData.append('picture', file)
@@ -140,7 +135,6 @@ async function onAlbumClick(product) {
 }
 
 async function onPhotosAdd() {
-  // можно выбрать сразу несколько файлов, каждый отправляем отдельным запросом
   for (const file of albumPhotosRef.value.files) {
     const formData = new FormData()
     formData.set('product', albumProduct.value.id)

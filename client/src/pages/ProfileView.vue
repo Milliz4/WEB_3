@@ -37,21 +37,14 @@ const productsById = computed(() => {
   return result
 })
 
-const itemsByOrder = computed(() => {
-  const result = {}
-  for (const item of items.value) {
-    if (!result[item.order]) {
-      result[item.order] = []
-    }
-    result[item.order].push(item)
-  }
-  return result
-})
+function itemsForOrder(orderId) {
+  return items.value.filter((orderItem) => orderItem.order === orderId)
+}
 
 function orderTotal(order) {
   let sum = 0
-  for (const item of itemsByOrder.value[order.id] || []) {
-    sum += item.price * item.quantity
+  for (const orderItem of itemsForOrder(order.id)) {
+    sum += orderItem.price * orderItem.quantity
   }
   return sum.toFixed(2)
 }
@@ -177,7 +170,6 @@ onBeforeMount(async () => {
   </form>
 
 
-
   <table class="table align-middle">
     <thead>
       <tr>
@@ -228,8 +220,8 @@ onBeforeMount(async () => {
         </td>
         <td>{{ addressesById[item.address]?.city }}, {{ addressesById[item.address]?.street }}</td>
         <td>
-          <div v-for="i in itemsByOrder[item.id]" class="small">
-            {{ productsById[i.product]?.name }}, {{ i.quantity }} шт. по {{ i.price }} руб.
+          <div v-for="orderItem in itemsForOrder(item.id)" class="small">
+            {{ productsById[orderItem.product]?.name }}, {{ orderItem.quantity }} шт. по {{ orderItem.price }} руб.
           </div>
           <strong>Итого: {{ orderTotal(item) }} руб.</strong>
         </td>

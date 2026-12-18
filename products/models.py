@@ -1,12 +1,10 @@
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-#сделай что-то, когда произойдёт событие
-# post_save = после сохранения объекта
 from django.db.models.signals import post_save
-from django.dispatch import receiver  # декоратор функции обработчика
+from django.dispatch import receiver
 from django.contrib.auth.models import User
 
-class Profile(models.Model):  # таблица products_profile
+class Profile(models.Model):
     class Role(models.IntegerChoices):
         undefined = 0, "Не определена"
         customer = 1, "Покупатель"
@@ -18,22 +16,22 @@ class Profile(models.Model):  # таблица products_profile
     phone = models.TextField("Телефон", blank=True)
     totp_key = models.TextField("TOTP ключа", null=True, blank=True)
 
-    class Meta: # как называется таблица в меню в админке
+    class Meta:
         verbose_name = "Профиль"
         verbose_name_plural = "Профили"
 
-    def __str__(self): # Вызывается при печати объекта: print(profile), в выпадающих списках админки
+    def __str__(self):
         return self.user.username if self.user else f"Profile {self.id}"
 
 
 @receiver(post_save, sender=User)
 def on_user_create(sender, instance, created, *args, **kwargs):
-    if created: # Автоматически создаём профиль для нового пользователя, sender — класс, который прислал сигнал (User),instance — конкретный сохранённый объект пользователя 
+    if created:
         Profile.objects.create(user=instance, role=Profile.Role.undefined)
 
 
-class Address(models.Model): # таблица products_address
-    user = models.ForeignKey(#разрешаем адрес без владельца (про null)
+class Address(models.Model):
+    user = models.ForeignKey(
         "auth.User", on_delete=models.CASCADE, null=True, verbose_name="Пользователь"
     )
     street = models.TextField("Улица")
@@ -48,8 +46,8 @@ class Address(models.Model): # таблица products_address
         return f"{self.city}, {self.street}"
 
 
-class Category(models.Model): # таблица products_category
-    name = models.TextField("Название")# Просто справочник. Ни на кого не ссылается,но на него ссылается Product
+class Category(models.Model):
+    name = models.TextField("Название")
 
     class Meta:
         verbose_name = "Категория"
@@ -59,7 +57,7 @@ class Category(models.Model): # таблица products_category
         return self.name
 
 
-class Manufacturer(models.Model): # таблица products_manufacturer
+class Manufacturer(models.Model):
     name = models.TextField("Название")
     country = models.TextField("Страна")
 
@@ -71,9 +69,9 @@ class Manufacturer(models.Model): # таблица products_manufacturer
         return self.name
 
 
-class Product(models.Model):# таблица products_product
-    category = models.ForeignKey(# Два внешних ключа
-        "products.Category", # строка, а не класс — защита от циклических импортов
+class Product(models.Model):
+    category = models.ForeignKey(
+        "products.Category",
          on_delete=models.CASCADE, null=True, verbose_name="Категория"
     )
     manufacturer = models.ForeignKey(
@@ -82,7 +80,6 @@ class Product(models.Model):# таблица products_product
     name = models.TextField("Название")
     price = models.DecimalField("Цена", max_digits=10, decimal_places=2)
     stock = models.IntegerField("Остаток на складе", default=0)
-    # картинка №1 для задания 3 (главное фото товара)
     picture = models.ImageField("Изображение", null=True, blank=True, upload_to="products/")
 
     class Meta:
@@ -93,8 +90,7 @@ class Product(models.Model):# таблица products_product
         return self.name
 
 
-# Задание 4: к одному товару можно привязать много фотографий (альбом)
-class ProductPhoto(models.Model): # таблица products_productphoto
+class ProductPhoto(models.Model):
     product = models.ForeignKey(
         "products.Product", on_delete=models.CASCADE, null=True, verbose_name="Товар"
     )
@@ -106,18 +102,15 @@ class ProductPhoto(models.Model): # таблица products_productphoto
 
     def __str__(self) -> str:
         return f"Фото {self.id} — {self.product}"
-#отдельная таблица, одна строка = одно фото. с отдельной таблицей у фото может быть больше полей (подпись, порядок), а ManyToMany просто связывает
 
 
-class Order(models.Model):#  таблица products_order
+class Order(models.Model):
     user = models.ForeignKey(
         "auth.User", on_delete=models.CASCADE, null=True, verbose_name="Пользователь"
     )
     address = models.ForeignKey(
         "products.Address", on_delete=models.CASCADE, null=True, verbose_name="Адрес доставки"
     )
-    # auto_now_add=True — дата ставится один раз, при создании,
-    # изменить её потом нельзя. В API это поле read-only автоматически.
     created_at = models.DateTimeField("Дата создания", auto_now_add=True)
 
     class StatusType(models.TextChoices):
@@ -127,7 +120,6 @@ class Order(models.Model):#  таблица products_order
         DELIVERED = "DELIVERED", "Доставлен"
         CANCELLED = "CANCELLED", "Отменён"
 
-    # .choices — список пар 
     status = models.TextField("Статус", choices=StatusType.choices, default=StatusType.CREATED)
 
     class Meta:
@@ -138,7 +130,7 @@ class Order(models.Model):#  таблица products_order
         return f"Заказ #{self.id} — {self.user}"
 
 
-class OrderItem(models.Model):# таблица products_orderitem
+class OrderItem(models.Model):
     order = models.ForeignKey(
         "products.Order", on_delete=models.CASCADE, null=True, verbose_name="Заказ"
     )
@@ -146,7 +138,6 @@ class OrderItem(models.Model):# таблица products_orderitem
         "products.Product", on_delete=models.CASCADE, null=True, verbose_name="Товар"
     )
     quantity = models.IntegerField("Количество", default=1)
-    # Цена считается на момент заказа. Если товар подорожает, в старом заказе останется старая цена 
     price = models.DecimalField("Цена на момент заказа", max_digits=10, decimal_places=2)
 
     class Meta:

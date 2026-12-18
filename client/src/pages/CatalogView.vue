@@ -35,13 +35,7 @@ const manufacturersById = computed(() => {
 })
 
 async function fetchProducts() {
-  const params = {}
-  for (const key in filters.value) {
-    if (filters.value[key] !== '') {
-      params[key] = filters.value[key]
-    }
-  }
-  const r = await axios.get('/api/products/', { params })
+  const r = await axios.get('/api/products/', { params: { ...filters.value } })
   products.value = r.data
 }
 
@@ -61,8 +55,15 @@ async function fetchStats() {
 }
 
 function resetFilters() {
-  for (const key in filters.value) {
-    filters.value[key] = ''
+  filters.value = {
+    id: '',
+    category: '',
+    manufacturer: '',
+    name: '',
+    price_min: '',
+    price_max: '',
+    stock_min: '',
+    stock_max: '',
   }
   fetchProducts()
 }

@@ -21,7 +21,7 @@ const productsById = computed(() => {
 })
 
 async function fetchReviews() {
-  const params = userFilter.value ? { user: userFilter.value } : {}
+  const params = { user: userFilter.value }
   const r = await axios.get('/api/reviews/', { params })
   reviews.value = r.data
 }
@@ -37,7 +37,7 @@ async function fetchProducts() {
 }
 
 async function fetchStats() {
-  const params = userFilter.value ? { user: userFilter.value } : {}
+  const params = { user: userFilter.value }
   const r = await axios.get('/api/reviews/stats/', { params })
   stats.value = r.data
 }

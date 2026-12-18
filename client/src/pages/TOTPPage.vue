@@ -13,7 +13,6 @@ async function onGenerateClick() {
     totp_url.value = r.data.url;
 }
 
-
 async function checkKey() {
     let r = await axios.post("/api/profile/validate-totp/", {
         key: key.value

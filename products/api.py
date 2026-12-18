@@ -88,7 +88,6 @@ class ManufacturersViewset(
         serializer = self.StatsSerializer(instance=stats)
         return Response(serializer.data)
 
-
 class ProductsViewset(
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
@@ -198,7 +197,6 @@ class ProductsViewset(
         )
         return response
 
-
 class ProductPhotosViewset(
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,  
@@ -210,7 +208,6 @@ class ProductPhotosViewset(
     queryset = ProductPhoto.objects.all()
     serializer_class = ProductPhotoSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
-
 
 class AddressesViewset(
     mixins.CreateModelMixin,
@@ -225,7 +222,7 @@ class AddressesViewset(
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        qs = super().get_queryset()#super() возвращает Address.objects.all() из атрибута queryset
+        qs = super().get_queryset()
 
         if self.request.user.is_superuser:
             user_id = self.request.query_params.get("user")
@@ -233,10 +230,9 @@ class AddressesViewset(
                 qs = qs.filter(user_id=user_id)
         else:
             qs = qs.filter(user=self.request.user)
-        return qs #Сохранение автора при POST делает create() в сериализатор
+        return qs
 
 def get_cart(user):
-    # корзина - это заказ пользователя со статусом CART, если его нет, создаем
     cart = Order.objects.filter(user=user, status=Order.StatusType.CART).first()
     if cart is None:
         cart = Order.objects.create(user=user, status=Order.StatusType.CART)
@@ -321,11 +317,10 @@ class OrdersViewset(
         cart = get_cart(request.user)
 
         item = get_object_or_404(OrderItem, id=request.data['item'], order=cart)
-        item.delete() #Условие order=cart не даёт удалить позицию из чужой корзины
+        item.delete()
 
         return self.cart_response(cart)
 
-    # корзина становится заказом со статусом «Создан»
     @action(detail=False, methods=["POST"], url_path="cart-checkout", permission_classes=[IsAuthenticated])
     def cart_checkout(self, request, *args, **kwargs):
         cart = get_cart(request.user)
@@ -337,10 +332,9 @@ class OrdersViewset(
 
         cart.address = address
         cart.status = Order.StatusType.CREATED
-        cart.save()#Корзина становится заказом. Следующий вызов get_cart создаст новую корзину.
+        cart.save()
 
         return Response({'id': cart.id})
-
 
 class OrderItemsViewset(
     mixins.CreateModelMixin,
@@ -384,7 +378,6 @@ class OrderItemsViewset(
         )
         serializer = self.StatsSerializer(instance=stats)
         return Response(serializer.data)
-
 
 class ReviewsViewset(
     mixins.CreateModelMixin,
