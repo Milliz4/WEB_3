@@ -11,9 +11,11 @@ async function onLogoutButtonClick() {
 </script>
 
 <template>
-  <nav class="navbar navbar-expand-lg bg-body-tertiary">
+  <nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
     <div class="container-fluid">
-      <router-link class="navbar-brand" to="/">Магазин</router-link>
+      <router-link class="navbar-brand" to="/">
+        <i class="bi bi-shop me-2"></i>Магазин
+      </router-link>
 
       <button
         class="navbar-toggler"
@@ -40,13 +42,13 @@ async function onLogoutButtonClick() {
           </li>
 
           <li class="nav-item" v-if="role === 2">
+            <router-link class="nav-link" to="/staff/products">Товары</router-link>
+          </li>
+          <li class="nav-item" v-if="role === 2">
             <router-link class="nav-link" to="/staff/categories">Категории</router-link>
           </li>
           <li class="nav-item" v-if="role === 2">
             <router-link class="nav-link" to="/staff/manufacturers">Производители</router-link>
-          </li>
-          <li class="nav-item" v-if="role === 2">
-            <router-link class="nav-link" to="/staff/products">Товары</router-link>
           </li>
           <li class="nav-item" v-if="role === 2">
             <router-link class="nav-link" to="/staff/orders">Заказы</router-link>
@@ -60,9 +62,9 @@ async function onLogoutButtonClick() {
         </ul>
 
         <div class="ms-auto d-flex align-items-center gap-2">
-          <a v-if="role === 2" class="btn btn-outline-secondary" href="/admin">Панель администратора</a>
-          <span v-if="isAuthenticated">Авторизован: {{ userName }}</span>
-          <button v-if="isAuthenticated" class="btn btn-outline-success" @click="onLogoutButtonClick">
+          <a v-if="role === 2" class="btn btn-sm btn-outline-light" href="/admin">Панель администратора</a>
+          <span v-if="isAuthenticated" class="navbar-text">Авторизован: {{ userName }}</span>
+          <button v-if="isAuthenticated" class="btn btn-sm btn-outline-light" @click="onLogoutButtonClick">
             Выйти
           </button>
           <router-link v-if="!isAuthenticated" class="nav-link" to="/login">Логин</router-link>

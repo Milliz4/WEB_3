@@ -6,9 +6,18 @@ const profileStore = useProfileStore();
 
 const username = ref("");
 const password = ref("");
+const error = ref("");
 
 async function onLoginClick() {
-  await profileStore.login(username.value, password.value);
+  error.value = "";
+  try {
+    await profileStore.login(username.value, password.value);
+  } catch (e) {
+    error.value =
+      e?.response?.status === 403
+        ? "Неверный логин или пароль"
+        : "Сервер недоступен";
+  }
 }
 </script>
 
@@ -23,6 +32,7 @@ async function onLoginClick() {
         <label class="form-label">Пароль</label>
         <input v-model="password" required type="password" class="form-control" />
       </div>
+      <div v-if="error" class="alert alert-danger py-2" role="alert">{{ error }}</div>
       <button class="btn btn-primary">Войти</button>
     </form>
   </div>
